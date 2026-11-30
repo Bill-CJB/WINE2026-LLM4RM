@@ -37,30 +37,34 @@
      groups:[group("Benchmarks and measures",68,71),group("OR-Bench",72,75)]},
     {id:"discussion",part:"Conclusion",name:"Takeaways and Q&A",cover:78,
      description:"What would show that an agent can carry an operations research project from a first description to a verified solution? We discuss how harder benchmarks might test that ability and invite questions about using language models to discover and prove new optimization results.",
-     groups:[group("Takeaways and future directions",76,79)]},
-    {id:"case",part:"The running example",name:"Follow the newsvendor",cover:6,
-     description:"Follow one stocking decision through four models of demand, then test whether the same optimum can hide a modeling error.",
-     groups:[{name:"The newsvendor across the tutorial",slides:[6,10,32,46,57,58,59,60]}]}
+     groups:[group("Takeaways and future directions",76,79)]}
   ];
   const byId = new Map(chapters.map(ch => [ch.id,ch]));
   const byNumber = new Map(pages.map(p => [p.index,p]));
-  const casePages = byId.get("case").groups[0].slides;
-  const shortNames = {introduction:"Introduction","fine-tuning":"Fine-tuning","agentic-methods":"Agents",evaluation:"Evaluation",discussion:"Discussion"};
   const pageURL = i => "slide/"+i;
   const topicURL = (id,g=0) => "topic/"+id+(g ? "/"+g : "");
   const safe = value => String(value).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const media = path => "media/"+path;
   function route() {
-    const [type, id, sub] = location.hash.slice(1).split("/");
+    let [type, id, sub] = location.hash.slice(1).split("/");
+    // Bookmarks from the earlier case route open the same slide in the main sequence.
+    if (type === "case" || (type === "topic" && id === "case")) {
+      const page = type === "topic" ? 6 : Number(id);
+      if (byNumber.has(page)) {
+        history.replaceState(null, "", "#" + pageURL(page));
+        type = "slide";
+        id = String(page);
+      }
+    }
     if (type==="topic" && byId.has(id)) {
       const ch=byId.get(id);
       const g=Number(sub||0);
       return {kind:"topic",ch,g:Number.isInteger(g)&&ch.groups[g]?g:0};
     }
     const i=Number(id);
-    if ((type==="slide" || type==="case") && byNumber.has(i)) {
+    if (type==="slide" && byNumber.has(i)) {
       const p=byNumber.get(i);
-      const ch=byId.get(type==="case"&&casePages.includes(i)?"case":p.chapter);
+      const ch=byId.get(p.chapter);
       return {kind:"slide",ch,i,g:ch.groups.findIndex(s=>s.slides.includes(i))};
     }
     return {kind:"map"};
@@ -71,15 +75,10 @@
   }
   function coverButton(ch) {
     const page=byNumber.get(ch.cover);
-    return '<button class="chapter-card" data-go="'+topicURL(ch.id)+'" data-ch="'+ch.id+'" aria-label="'+safe(ch.part+" · "+ch.name)+'"><span class="card-picture"><img src="'+media(page.thumbnail)+'" alt=""></span><span class="card-copy"><span class="label">'+safe(ch.part)+'</span><h3>'+safe(ch.name)+'</h3></span><span class="small-map-label">'+shortNames[ch.id]+'</span></button>';
-  }
-  function speakerGroup(person,time,items) {
-    return '<div class="group"><div class="group-label"><strong>'+person+'</strong><span>'+time+' HKT</span></div><div class="chapters" style="--count:'+items.length+'">'+items.map(coverButton).join("")+'</div></div>';
+    return '<button class="chapter-card" data-go="'+topicURL(ch.id)+'" data-ch="'+ch.id+'" aria-label="'+safe(ch.part+" · "+ch.name)+'"><span class="card-picture"><img src="'+media(page.thumbnail)+'" width="320" height="180" alt=""></span><span class="card-copy"><span class="label">'+safe(ch.part)+'</span><span class="chapter-name">'+safe(ch.name)+'</span></span></button>';
   }
   function mapHTML() {
-    return '<div class="page"><div class="mast"><div><p class="eyeline">WINE 2026 · Hong Kong · 1 December</p><h1>Large Language Models for Revenue Management</h1><p class="subtitle">Introduction and Recent Advances</p></div><button class="start" data-go="slide/1">Start presentation</button></div>'
-      +'<div class="speaker-groups">'+speakerGroup("Jinbiao Chen","13:30–14:00",chapters.slice(0,2))+speakerGroup("Hanzhang Qin","14:00–15:00",chapters.slice(2,5))+'</div>'
-      +'<div class="alt-paths"><button class="alt-path" data-go="topic/case" data-ch="case" aria-label="Follow the newsvendor across eight slides"><span>Follow the newsvendor</span><span>One stocking decision across eight slides</span><img class="small-case-picture" src="'+media(byNumber.get(46).thumbnail)+'" alt=""><span class="small-map-label">Newsvendor</span></button></div></div>';
+    return '<nav class="chapter-menu" aria-label="Tutorial chapters">'+chapters.map(coverButton).join("")+'</nav>';
   }
   function topicHTML(r) {
     const {ch,g}=r;
@@ -87,7 +86,7 @@
       '<button data-go="'+topicURL(ch.id,j)+'" aria-current="'+(j===g)+'">'+safe(part.name)+'</button>').join("")+'</nav>' : "";
     const tiles=ch.groups[g].slides.map(i=>{
       const p=byNumber.get(i);
-      return '<button class="tile" data-page="'+i+'" data-go="'+(ch.id==="case"?"case/"+i:pageURL(i))+'"><img width="320" height="180" src="'+media(p.thumbnail)+'" alt=""><span class="cap"><span class="num">'+i+'</span>'+safe(p.title)+'</span></button>';
+      return '<button class="tile" data-page="'+i+'" data-go="'+pageURL(i)+'"><img width="320" height="180" src="'+media(p.thumbnail)+'" alt=""><span class="cap"><span class="num">'+i+'</span>'+safe(p.title)+'</span></button>';
     }).join("");
     const compactDescription = inlineDeck
       ? '<details class="topic-brief"><summary>Chapter overview</summary><p class="blurb">'+safe(ch.description)+'</p></details>'
@@ -105,11 +104,7 @@
     if(r.kind==="topic") {
       if(dir<0)return "map";
       const first=r.ch.groups[r.g].slides[0];
-      return r.ch.id==="case"?"case/"+first:pageURL(first);
-    }
-    if(r.ch.id==="case") {
-      const index=casePages.indexOf(r.i)+dir;
-      return index<0?"topic/case":index>=casePages.length?"map":"case/"+casePages[index];
+      return pageURL(first);
     }
     if(r.i===pages.length&&dir>0)return "map";
     return r.i===1&&dir<0?"map":pageURL(r.i+dir);
@@ -121,7 +116,6 @@
       ? '<button data-go="'+groupForSlide(r)+'">'+safe(r.ch.name)+'</button>' : '<span>'+safe(r.ch.name)+'</span>';
     if(isMap) position.textContent=pages.length+" slides";
     else if(!isSlide) position.textContent=r.ch.groups[r.g].name;
-    else if(r.ch.id==="case")position.textContent="Case "+(casePages.indexOf(r.i)+1)+" / 8 · Slide "+r.i;
     else position.textContent="Slide "+r.i+" / "+pages.length;
     previous.disabled=!adjacent(r,-1);
     next.textContent=isMap?"Start":adjacent(r,1)==="map"?"Finish":"Next";
