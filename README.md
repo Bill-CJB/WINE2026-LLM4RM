@@ -1,6 +1,6 @@
 # Large Language Models for Revenue Management
 
-*Introduction and Recent Advances* is a tutorial for WINE 2026 at The University of Hong Kong on 1 December 2026. Jinbiao Chen presents the introduction and fine-tuning methods. Hanzhang Qin presents agentic methods and evaluation. Ruihao Zhu is a tutorial co-author.
+*Introduction and Recent Advances* is a tutorial by Jinbiao Chen, Hanzhang Qin, and Ruihao Zhu for WINE 2026 at The University of Hong Kong on 1 December 2026.
 
 ## Tutorial slides
 
