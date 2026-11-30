@@ -37,7 +37,7 @@ h1,h2,h3,p{margin:0}button{border:0}button::-moz-focus-inner{border:0}
 .card-picture img,.tile img{width:100%;height:auto;display:block}
 .card-copy{padding:.7rem .75rem .85rem;min-height:4.9rem}
 .card-copy h3{font:450 clamp(1rem,1.44vw,1.7rem)/1.18 var(--serif);letter-spacing:-.012em;margin-top:.18rem}
-.alt-paths{display:grid;grid-template-columns:1.4fr 1fr;column-gap:1.7rem;margin-top:clamp(1rem,2.8vh,2.2rem)}
+.alt-paths{display:grid;margin-top:clamp(1rem,2.8vh,2.2rem)}
 .alt-path{background:transparent;text-align:left;padding:.65rem 0;border-top:1px solid #ab9199;display:flex;align-items:baseline;gap:.3rem 1rem;flex-wrap:wrap}
 .alt-path span:first-child{color:var(--wine);font-weight:550}.alt-path span:last-child{font-size:.9rem;color:var(--muted)}.alt-path:hover span:first-child{text-decoration:underline}
 .topic-head{margin-bottom:1.25rem}.topic-head h2{font:450 clamp(1.7rem,3.4vw,3.5rem)/1.12 var(--serif);letter-spacing:-.025em;margin:.3rem 0 .5rem}
@@ -73,3 +73,62 @@ html:fullscreen body.slide-active .bar { position:fixed; inset-inline:0; opacity
 html:fullscreen body.slide-active .bar.top { top:0; }
 html:fullscreen body.slide-active .bar.bottom { bottom:0; }
 html:fullscreen body.slide-active.show-controls .bar,html:fullscreen body.slide-active .bar:focus-within { opacity:1; pointer-events:auto; }
+
+/* Inside the tutorial page, the surrounding section already introduces the talk. */
+.topic-brief { display:none; }
+.inline-deck:not(:fullscreen) .map-scene .mast { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.inline-deck:not(:fullscreen) .map-scene .mast .start { display:none; }
+.inline-deck:not(:fullscreen) .scene { overscroll-behavior:auto; }
+.inline-deck:not(:fullscreen) .page { padding:clamp(.85rem,2.25vw,1.8rem); }
+.inline-deck:not(:fullscreen) .speaker-groups { margin-top:0; }
+.inline-deck:not(:fullscreen) .alt-paths { margin-top:1.15rem; }
+.inline-deck:not(:fullscreen) .card-copy { min-height:4rem; }
+.inline-deck:not(:fullscreen) .group-label { gap:.2rem .6rem; }
+.inline-deck:not(:fullscreen) .group-label strong { font-weight:550; }
+.inline-deck:not(:fullscreen) .bar button:not(.brand):not(#crumbs button) { min-height:2.2rem; }
+
+@media (min-width:31rem) and (max-width:58rem) {
+  .inline-deck:not(:fullscreen) .speaker-groups { grid-template-columns:1fr 1fr; gap:1.1rem; }
+  .inline-deck:not(:fullscreen) .chapters { grid-template-columns:1fr; }
+  .inline-deck:not(:fullscreen) .group .chapter-card { grid-template-columns:clamp(4.9rem,10.4vw,6.1rem) minmax(0,1fr); }
+}
+@media (max-width:58rem) {
+  .inline-deck:not(:fullscreen) .card-copy { min-height:0; }
+  .inline-deck:not(:fullscreen) .topic-head { margin-bottom:.65rem; }
+  .inline-deck:not(:fullscreen) .topic-head>.blurb { display:none; }
+  .inline-deck:not(:fullscreen) .topic-brief { display:block; color:var(--muted); font-size:.87rem; }
+  .inline-deck:not(:fullscreen) .topic-brief summary { width:fit-content; cursor:pointer; color:var(--wine); }
+  .inline-deck:not(:fullscreen) .topic-brief summary:focus-visible { outline:2px solid var(--wine); outline-offset:2px; }
+  .inline-deck:not(:fullscreen) .topic-brief p { margin-top:.35rem; }
+}
+@media (max-width:30.99rem) {
+  .inline-deck:not(:fullscreen) .page { padding:.7rem .75rem; }
+  .inline-deck:not(:fullscreen) .speaker-groups { display:grid; grid-template-columns:1fr; gap:.65rem; }
+  .inline-deck:not(:fullscreen) .chapters { grid-template-columns:1fr; gap:.22rem; }
+  .inline-deck:not(:fullscreen) .group .chapter-card { grid-template-columns:clamp(4.9rem,19vw,6.6rem) minmax(0,1fr); min-height:2.8rem; }
+  .inline-deck:not(:fullscreen) .card-picture { border-bottom:0; border-right:1px solid var(--rule); }
+  .inline-deck:not(:fullscreen) .card-copy { padding:.12rem .6rem; }
+  .inline-deck:not(:fullscreen) .card-copy h3 { margin:0; font-size:1rem; }
+  .inline-deck:not(:fullscreen) .card-copy .label { font-size:.65rem; }
+  .inline-deck:not(:fullscreen) .group-label { margin-bottom:.3rem; }
+  .inline-deck:not(:fullscreen) .group-label strong { font-size:.92rem; }
+  .inline-deck:not(:fullscreen) .group-label span { font-size:.78rem; }
+  .inline-deck:not(:fullscreen) .alt-paths { margin-top:.65rem; }
+  .inline-deck:not(:fullscreen) .alt-path { padding:.48rem 0; min-height:2.65rem; align-items:center; line-height:1.25; }
+  .inline-deck:not(:fullscreen) .alt-path span:last-child { display:none; }
+  .inline-deck:not(:fullscreen) .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (min-width:34.01rem) and (max-width:58rem) and (max-height:27rem) {
+  .inline-deck:not(:fullscreen) .page { padding:.58rem .75rem; }
+  .inline-deck:not(:fullscreen) .speaker-groups { grid-template-columns:2fr 3fr; gap:.75rem; }
+  .inline-deck:not(:fullscreen) .chapters { grid-template-columns:repeat(var(--count),minmax(0,1fr)); }
+  .inline-deck:not(:fullscreen) .group .chapter-card { display:flex; }
+  .inline-deck:not(:fullscreen) .card-picture { width:100%; }
+  .inline-deck:not(:fullscreen) .card-copy { width:100%; padding:.27rem .4rem; }
+  .inline-deck:not(:fullscreen) .card-copy h3 { font-size:.94rem; }
+  .inline-deck:not(:fullscreen) .group-label { margin-bottom:.26rem; }
+  .inline-deck:not(:fullscreen) .group-label strong { font-size:.88rem; }
+  .inline-deck:not(:fullscreen) .group-label span { font-size:.76rem; }
+  .inline-deck:not(:fullscreen) .alt-paths { margin-top:.42rem; }
+  .inline-deck:not(:fullscreen) .alt-path { padding:.35rem 0; }
+}

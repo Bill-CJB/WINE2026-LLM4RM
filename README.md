@@ -4,8 +4,10 @@
 
 ## Tutorial slides
 
-The two presenters share one slide deck. Open `presentation/index.html` for the interactive version. It includes a tutorial map, all 79 main slides, the 13 backup slides, and the two playable demonstrations. Use the arrow keys to advance, Home to return to the map, and F for projection in full screen. To make the final PDF available, place it in `assets/tutorial-slides.pdf` and set `data-slide-pdf="assets/tutorial-slides.pdf"` on the Slides section in `index.html`. The Slides section then offers the PDF for download.
+Browse the five chapters in the homepage’s Slides section, or choose **Open in a new tab** to present from your current slide. The deck contains 79 slides and two playable demonstrations. Use the arrow keys to move between slides, Home to return to the map, and F for full screen. The presentation ends with the Q&A slide.
+
+Select **Download PDF** on the homepage for a copy of the slides, or [download the presentation here](assets/WINE-2026-LLMs-for-Revenue-Management.pdf).
 
 ## Website
 
-Open `index.html` in a browser. GitHub Pages can serve the site directly from the root of the `main` branch. All images, videos, and fonts are included.
+Visit the [WINE 2026 LLM4RM tutorial website](https://bill-cjb.github.io/WINE2026-LLM4RM/), or open `index.html` in a browser to use the site offline. All images, videos, and fonts are included.

@@ -10,6 +10,16 @@
   const next = document.getElementById("next");
   const full = document.getElementById("full");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const inlineDeck = window.parent !== window && new URLSearchParams(location.search).get("embed") === "1";
+  document.documentElement.classList.toggle("inline-deck", inlineDeck);
+  if (inlineDeck) {
+    window.addEventListener("message", event => {
+      if (event.source !== window.parent || event.data?.type !== "wine-tutorial-pause") return;
+      const parentOrigin = location.protocol === "file:" ? "null" : location.origin;
+      if (event.origin !== parentOrigin) return;
+      stage.querySelectorAll("video").forEach(video => video.pause());
+    });
+  }
   const between = (a,b) => Array.from({length:b-a+1}, (_,i) => a+i);
   const group = (name,first,last) => ({name, slides:between(first,last)});
   const chapters = [
@@ -28,9 +38,6 @@
     {id:"discussion",part:"Conclusion",name:"Takeaways and Q&A",cover:78,
      description:"What would show that an agent can carry an operations research project from a first description to a verified solution? We discuss how harder benchmarks might test that ability and invite questions about using language models to discover and prove new optimization results.",
      groups:[group("Takeaways and future directions",76,79)]},
-    {id:"appendix",part:"Appendix",name:"Backup slides",cover:80,
-     description:"Supporting results for the three systems introduced in Part II.",
-     groups:[group("LEAN-LLM-OPT and airline cases",80,86),group("AutoREM",87,90),group("RobustOPT",91,92)]},
     {id:"case",part:"The running example",name:"Follow the newsvendor",cover:6,
      description:"Follow one stocking decision through four models of demand, then test whether the same optimum can hide a modeling error.",
      groups:[{name:"The newsvendor across the tutorial",slides:[6,10,32,46,57,58,59,60]}]}
@@ -42,7 +49,6 @@
   const topicURL = (id,g=0) => "topic/"+id+(g ? "/"+g : "");
   const safe = value => String(value).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const media = path => "media/"+path;
-  function pageNumber(i) { return i>79 ? "B"+(i-79) : String(i); }
   function route() {
     const [type, id, sub] = location.hash.slice(1).split("/");
     if (type==="topic" && byId.has(id)) {
@@ -72,7 +78,7 @@
   function mapHTML() {
     return '<div class="page"><div class="mast"><div><p class="eyeline">WINE 2026 · Hong Kong · 1 December</p><h1>Large Language Models for Revenue Management</h1><p class="subtitle">Introduction and Recent Advances</p></div><button class="start" data-go="slide/1">Start presentation</button></div>'
       +'<div class="speaker-groups">'+speakerGroup("Jinbiao Chen","13:30–14:00",chapters.slice(0,2))+speakerGroup("Hanzhang Qin","14:00–15:00",chapters.slice(2,5))+'</div>'
-      +'<div class="alt-paths"><button class="alt-path" data-go="topic/case" data-ch="case"><span>Follow the newsvendor</span><span>One stocking decision across eight slides</span></button><button class="alt-path" data-go="topic/appendix" data-ch="appendix"><span>Backup slides</span><span>System details and additional results</span></button></div></div>';
+      +'<div class="alt-paths"><button class="alt-path" data-go="topic/case" data-ch="case"><span>Follow the newsvendor</span><span>One stocking decision across eight slides</span></button></div></div>';
   }
   function topicHTML(r) {
     const {ch,g}=r;
@@ -80,9 +86,12 @@
       '<button data-go="'+topicURL(ch.id,j)+'" aria-current="'+(j===g)+'">'+safe(part.name)+'</button>').join("")+'</nav>' : "";
     const tiles=ch.groups[g].slides.map(i=>{
       const p=byNumber.get(i);
-      return '<button class="tile" data-page="'+i+'" data-go="'+(ch.id==="case"?"case/"+i:pageURL(i))+'"><img width="320" height="180" src="'+media(p.thumbnail)+'" alt=""><span class="cap"><span class="num">'+pageNumber(i)+'</span>'+safe(p.title)+'</span></button>';
+      return '<button class="tile" data-page="'+i+'" data-go="'+(ch.id==="case"?"case/"+i:pageURL(i))+'"><img width="320" height="180" src="'+media(p.thumbnail)+'" alt=""><span class="cap"><span class="num">'+i+'</span>'+safe(p.title)+'</span></button>';
     }).join("");
-    return '<div class="page"><header class="topic-head"><p class="eyeline">'+safe(ch.part)+'</p><h2>'+safe(ch.name)+'</h2><p class="blurb">'+safe(ch.description)+'</p></header>'+parts+'<div class="grid">'+tiles+'</div></div>';
+    const compactDescription = inlineDeck
+      ? '<details class="topic-brief"><summary>Chapter overview</summary><p class="blurb">'+safe(ch.description)+'</p></details>'
+      : "";
+    return '<div class="page"><header class="topic-head"><p class="eyeline">'+safe(ch.part)+'</p><h2>'+safe(ch.name)+'</h2><p class="blurb">'+safe(ch.description)+'</p>'+compactDescription+'</header>'+parts+'<div class="grid">'+tiles+'</div></div>';
   }
   function slideHTML(r) {
     const page=byNumber.get(r.i);
@@ -101,8 +110,7 @@
       const index=casePages.indexOf(r.i)+dir;
       return index<0?"topic/case":index>=casePages.length?"map":"case/"+casePages[index];
     }
-    if(r.i===79&&dir>0 || r.i===92&&dir>0)return "map";
-    if(r.i===80&&dir<0) return "topic/appendix";
+    if(r.i===pages.length&&dir>0)return "map";
     return r.i===1&&dir<0?"map":pageURL(r.i+dir);
   }
   function updateControls(r) {
@@ -110,10 +118,10 @@
     document.body.classList.toggle("slide-active",isSlide);
     crumbs.innerHTML=isMap ? '<span>Tutorial map</span>' : isSlide
       ? '<button data-go="'+groupForSlide(r)+'">'+safe(r.ch.name)+'</button>' : '<span>'+safe(r.ch.name)+'</span>';
-    if(isMap) position.textContent="79 slides · 13 backup";
+    if(isMap) position.textContent=pages.length+" slides";
     else if(!isSlide) position.textContent=r.ch.groups[r.g].name;
     else if(r.ch.id==="case")position.textContent="Case "+(casePages.indexOf(r.i)+1)+" / 8 · Slide "+r.i;
-    else position.textContent=r.i>79?"Backup "+(r.i-79)+" / 13":"Slide "+r.i+" / 79";
+    else position.textContent="Slide "+r.i+" / "+pages.length;
     previous.disabled=!adjacent(r,-1);
     next.textContent=isMap?"Start":adjacent(r,1)==="map"?"Finish":"Next";
     next.setAttribute("aria-label",next.textContent);
@@ -178,6 +186,7 @@
   }
   function render(){
     const r=route(),oldRoute=current,oldEl=scene;
+    if(r.kind==="map" && location.hash && location.hash!=="#map") history.replaceState(null,"","#map");
     const el=document.createElement("section");
     el.className="scene "+(r.kind==="slide"?"slide-scene":r.kind+"-scene");
     el.tabIndex=-1;
@@ -196,8 +205,11 @@
       const targetOrigin=location.protocol==="file:"?"*":location.origin;
       parent.postMessage({type:"wine-tutorial-position",hash:location.hash},targetOrigin);
     }
-    if(oldEl){el.focus({preventScroll:true});playTransition(oldEl,el,oldRoute,r)}
-    if(r.kind==="slide" && r.i<92){const image=new Image();image.src=media(byNumber.get(r.i+1).image)}
+    if(oldEl){
+      if(!inlineDeck || document.hasFocus())el.focus({preventScroll:true});
+      playTransition(oldEl,el,oldRoute,r);
+    }
+    if(r.kind==="slide" && byNumber.has(r.i+1)){const image=new Image();image.src=media(byNumber.get(r.i+1).image)}
   }
   document.addEventListener("click",e=>{
     const action=e.target.closest("[data-go]");
@@ -209,9 +221,9 @@
   next.addEventListener("click",()=>go(adjacent(current,1)));
   function showMatches(){
     const needle=query.value.trim().toLowerCase();
-    const number=/^(?:b\d+|\d+)$/i.test(needle);
-    const found=pages.filter(p=>number?(pageNumber(p.index).toLowerCase()===needle||String(p.index)===needle):!needle||(p.title+" "+p.alt+" "+p.chapter).toLowerCase().includes(needle));
-    results.innerHTML=found.length?found.map(p=>'<button class="result" data-go="'+pageURL(p.index)+'"><span class="num">'+pageNumber(p.index)+'</span>'+safe(p.title)+'</button>').join(""):'<p>No matching slides.</p>';
+    const number=/^\d+$/.test(needle);
+    const found=pages.filter(p=>number?String(p.index)===needle:!needle||(p.title+" "+p.alt+" "+p.chapter).toLowerCase().includes(needle));
+    results.innerHTML=found.length?found.map(p=>'<button class="result" data-go="'+pageURL(p.index)+'"><span class="num">'+p.index+'</span>'+safe(p.title)+'</button>').join(""):'<p>No matching slides.</p>';
   }
   document.getElementById("find").addEventListener("click",()=>{query.value="";showMatches();finder.showModal();query.focus()});
   document.getElementById("close-find").addEventListener("click",()=>finder.close());
