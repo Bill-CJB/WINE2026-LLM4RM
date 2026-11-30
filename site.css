@@ -87,8 +87,7 @@ h2 em { color: var(--wine); font-weight: 450; }
 .portrait { display: block; width: 100%; height: 100%; object-fit: cover; }
 #qin .portrait { transform: scale(1.55); transform-origin: 48% 8%; }
 #zhu .portrait { transform: scale(1.12); transform-origin: 50% 48%; }
-.person .eyebrow { font-size: .75rem; }
-.person h3 { font: 400 clamp(1.45rem,1.85vw,1.85rem)/1.2 var(--sans); margin: .22rem 0 .35rem; letter-spacing: 0; }
+.person h3 { font: 400 clamp(1.45rem,1.85vw,1.85rem)/1.2 var(--sans); margin: 0 0 .35rem; letter-spacing: 0; }
 .person strong { font-size: .98rem; font-weight: 450; }
 .person p { margin-block: .4rem .6rem; color: var(--muted); }
 .demo-band { background: #352329; color: var(--paper); }
@@ -161,8 +160,8 @@ footer { border-top: 1px solid var(--line); }
 @media(max-width: 47rem) {
   .person { row-gap: .25rem; align-items: start; }
   .person-info { display: contents; }
-  .person .portrait-frame { grid-row: 1 / 4; }
-  .person .eyebrow, .person h3, .person strong { grid-column: 2; }
+  .person .portrait-frame { grid-row: 1 / 3; }
+  .person h3, .person strong { grid-column: 2; }
   .person h3 { margin: 0; }
   .person p, .person .contacts { grid-column: 1 / -1; }
   .person p { margin: .65rem 0 .45rem; }
