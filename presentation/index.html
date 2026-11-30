@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#242229">
+  <title>WINE 2026 · Zoom presentation</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="map.css">
+</head>
+<body>
+  <header class="bar top">
+    <button type="button" class="brand" data-go="map" title="Tutorial map">WINE <em>2026</em></button>
+    <nav aria-label="Current location" id="crumbs"></nav>
+    <div class="tools"><button type="button" id="find">Find a slide</button><button type="button" id="full">Full screen</button></div>
+  </header>
+  <main id="stage" aria-label="Presentation"></main>
+  <footer class="bar bottom">
+    <button type="button" data-go="map" class="map-button">Tutorial map</button><span id="position" role="status" aria-live="polite"></span>
+    <div class="tools"><button type="button" id="back" aria-label="Previous">Previous</button><button type="button" id="next">Next</button></div>
+  </footer>
+  <dialog id="finder" aria-labelledby="find-title">
+    <div class="find-head"><h2 id="find-title">Find a slide</h2><button type="button" id="close-find">Close</button></div>
+    <label for="query">Slide number, title, or keyword</label>
+    <input id="query" type="search" autocomplete="off" placeholder="Try 46, newsvendor, or AutoREM">
+    <div id="results" aria-label="Matching slides"></div>
+  </dialog>
+  <noscript>Enable JavaScript to navigate the presentation.</noscript>
+  <script src="data.js"></script>
+  <script src="map.js"></script>
+</body>
+</html>
