@@ -16,14 +16,7 @@
   margin-bottom: clamp(1.15rem, 2.1vw, 2rem);
 }
 .slides-external { color: var(--wine); font: 400 .94rem/1.35 var(--sans); }
-.slides-frame {
-  display: block;
-  width: 100%;
-  height: clamp(30rem, 73vh, 58rem);
-  height: clamp(30rem, 73svh, 58rem);
-  border: 1px solid var(--line);
+.slides-player {
+  outline: 1px solid var(--line);
   background: var(--paper);
-}
-@media (max-height: 34rem) and (orientation: landscape) {
-  .slides-frame { height: 86vh; height: 86svh; }
 }

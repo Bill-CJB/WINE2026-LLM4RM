@@ -45,6 +45,7 @@
   const byId = new Map(chapters.map(ch => [ch.id,ch]));
   const byNumber = new Map(pages.map(p => [p.index,p]));
   const casePages = byId.get("case").groups[0].slides;
+  const shortNames = {introduction:"Introduction","fine-tuning":"Fine-tuning","agentic-methods":"Agents",evaluation:"Evaluation",discussion:"Discussion"};
   const pageURL = i => "slide/"+i;
   const topicURL = (id,g=0) => "topic/"+id+(g ? "/"+g : "");
   const safe = value => String(value).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -70,7 +71,7 @@
   }
   function coverButton(ch) {
     const page=byNumber.get(ch.cover);
-    return '<button class="chapter-card" data-go="'+topicURL(ch.id)+'" data-ch="'+ch.id+'"><span class="card-picture"><img src="'+media(page.thumbnail)+'" alt=""></span><span class="card-copy"><span class="label">'+safe(ch.part)+'</span><h3>'+safe(ch.name)+'</h3></span></button>';
+    return '<button class="chapter-card" data-go="'+topicURL(ch.id)+'" data-ch="'+ch.id+'" aria-label="'+safe(ch.part+" · "+ch.name)+'"><span class="card-picture"><img src="'+media(page.thumbnail)+'" alt=""></span><span class="card-copy"><span class="label">'+safe(ch.part)+'</span><h3>'+safe(ch.name)+'</h3></span><span class="small-map-label">'+shortNames[ch.id]+'</span></button>';
   }
   function speakerGroup(person,time,items) {
     return '<div class="group"><div class="group-label"><strong>'+person+'</strong><span>'+time+' HKT</span></div><div class="chapters" style="--count:'+items.length+'">'+items.map(coverButton).join("")+'</div></div>';
@@ -78,7 +79,7 @@
   function mapHTML() {
     return '<div class="page"><div class="mast"><div><p class="eyeline">WINE 2026 · Hong Kong · 1 December</p><h1>Large Language Models for Revenue Management</h1><p class="subtitle">Introduction and Recent Advances</p></div><button class="start" data-go="slide/1">Start presentation</button></div>'
       +'<div class="speaker-groups">'+speakerGroup("Jinbiao Chen","13:30–14:00",chapters.slice(0,2))+speakerGroup("Hanzhang Qin","14:00–15:00",chapters.slice(2,5))+'</div>'
-      +'<div class="alt-paths"><button class="alt-path" data-go="topic/case" data-ch="case"><span>Follow the newsvendor</span><span>One stocking decision across eight slides</span></button></div></div>';
+      +'<div class="alt-paths"><button class="alt-path" data-go="topic/case" data-ch="case" aria-label="Follow the newsvendor across eight slides"><span>Follow the newsvendor</span><span>One stocking decision across eight slides</span><img class="small-case-picture" src="'+media(byNumber.get(46).thumbnail)+'" alt=""><span class="small-map-label">Newsvendor</span></button></div></div>';
   }
   function topicHTML(r) {
     const {ch,g}=r;

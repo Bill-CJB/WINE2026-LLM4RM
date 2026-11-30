@@ -39,7 +39,8 @@ h1,h2,h3,p{margin:0}button{border:0}button::-moz-focus-inner{border:0}
 .card-copy h3{font:450 clamp(1rem,1.44vw,1.7rem)/1.18 var(--serif);letter-spacing:-.012em;margin-top:.18rem}
 .alt-paths{display:grid;margin-top:clamp(1rem,2.8vh,2.2rem)}
 .alt-path{background:transparent;text-align:left;padding:.65rem 0;border-top:1px solid #ab9199;display:flex;align-items:baseline;gap:.3rem 1rem;flex-wrap:wrap}
-.alt-path span:first-child{color:var(--wine);font-weight:550}.alt-path span:last-child{font-size:.9rem;color:var(--muted)}.alt-path:hover span:first-child{text-decoration:underline}
+.alt-path span:first-child{color:var(--wine);font-weight:550}.alt-path span:nth-child(2){font-size:.9rem;color:var(--muted)}.alt-path:hover span:first-child{text-decoration:underline}
+.small-map-label,.small-case-picture { display:none; }
 .topic-head{margin-bottom:1.25rem}.topic-head h2{font:450 clamp(1.7rem,3.4vw,3.5rem)/1.12 var(--serif);letter-spacing:-.025em;margin:.3rem 0 .5rem}
 .topic-head .blurb{max-width:75ch;color:var(--muted);font-size:1.03rem}
 .topics{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;border-block:1px solid var(--rule);padding:.65rem 0;margin-bottom:.9rem}
@@ -51,9 +52,9 @@ h1,h2,h3,p{margin:0}button{border:0}button::-moz-focus-inner{border:0}
 .tile .cap{padding:.38rem .5rem .48rem;display:flex;align-items:baseline;gap:.45rem;font-size:.88rem;line-height:1.29}
 .num{color:var(--wine);font-variant-numeric:tabular-nums;font-size:.82rem;flex-shrink:0}
 .slide-scene{display:grid;place-items:center;overflow:hidden;background:#17161a;container-type:size}
-.sheet{position:relative;width:min(100cqw,177.7778cqh);height:min(100cqh,56.25cqw);aspect-ratio:16/9;background:white}
+.sheet{position:relative;width:min(100vw,calc(177.7778vh - 10.667rem));height:auto;width:min(100cqw,177.7778cqh);height:min(100cqh,56.25cqw);aspect-ratio:16/9;background:white}
 .sheet>img{display:block;width:100%;height:100%;object-fit:contain}
-.sheet video{position:absolute;left:12%;top:15%;width:76%;height:76%;object-fit:contain;background:#17161a}
+.sheet video{position:absolute;left:13%;top:13%;width:74%;height:74%;object-fit:contain;background:#17161a}
 .bar #next{background:#f0e5e8;color:#3c232a;border-color:#e9cfd7}
 dialog{color:var(--ink);background:var(--paper);border:1px solid var(--rule);width:min(94vw,50rem);max-height:82vh;padding:1.25rem}
 dialog::backdrop{background:#1d1620b8}
@@ -86,6 +87,13 @@ html:fullscreen body.slide-active.show-controls .bar,html:fullscreen body.slide-
 .inline-deck:not(:fullscreen) .group-label { gap:.2rem .6rem; }
 .inline-deck:not(:fullscreen) .group-label strong { font-weight:550; }
 .inline-deck:not(:fullscreen) .bar button:not(.brand):not(#crumbs button) { min-height:2.2rem; }
+/* The host reserves 3rem for each toolbar in addition to the 16:9 slide area. */
+.inline-deck:not(:fullscreen) body { grid-template-rows:3rem minmax(0,1fr) 3rem; }
+.inline-deck:not(:fullscreen) .bar { min-height:0; padding-block:.25rem; }
+@supports not (width:1cqw) {
+  .inline-deck:not(:fullscreen) .sheet { width:100%; height:auto; }
+  html:fullscreen .slide-active .sheet { width:min(100vw,177.7778vh); height:auto; }
+}
 
 @media (min-width:31rem) and (max-width:58rem) {
   .inline-deck:not(:fullscreen) .speaker-groups { grid-template-columns:1fr 1fr; gap:1.1rem; }
@@ -115,8 +123,27 @@ html:fullscreen body.slide-active.show-controls .bar,html:fullscreen body.slide-
   .inline-deck:not(:fullscreen) .group-label span { font-size:.78rem; }
   .inline-deck:not(:fullscreen) .alt-paths { margin-top:.65rem; }
   .inline-deck:not(:fullscreen) .alt-path { padding:.48rem 0; min-height:2.65rem; align-items:center; line-height:1.25; }
-  .inline-deck:not(:fullscreen) .alt-path span:last-child { display:none; }
+  .inline-deck:not(:fullscreen) .alt-path span:nth-child(2) { display:none; }
   .inline-deck:not(:fullscreen) .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+/* A phone's inline 16:9 stage can fit six targets without stacking five chapter rows. */
+@media (max-width:34rem) and (max-height:25.5rem) {
+  .inline-deck:not(:fullscreen) .map-scene .page { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.28rem; padding:.28rem .45rem; }
+  .inline-deck:not(:fullscreen) .map-scene :is(.speaker-groups,.group,.chapters,.alt-paths) { display:contents; }
+  .inline-deck:not(:fullscreen) .map-scene :is(.group-label,.card-copy) { display:none; }
+  .inline-deck:not(:fullscreen) .map-scene :is(.chapter-card,.alt-path) {
+    display:flex; flex-direction:column; justify-content:center; align-items:stretch; gap:0;
+    min-width:0; min-height:2.75rem; padding:0; background:white; border:1px solid var(--rule);
+  }
+  .inline-deck:not(:fullscreen) .map-scene .alt-path>span:nth-child(-n+2) { display:none; }
+  .inline-deck:not(:fullscreen) .map-scene .card-picture,
+  .inline-deck:not(:fullscreen) .map-scene .small-case-picture { width:100%; aspect-ratio:16/9; border:0; display:block; }
+  .inline-deck:not(:fullscreen) .map-scene .small-map-label { display:block; padding:.05rem .2rem; font:550 .76rem/1.4 var(--sans); color:var(--ink); text-align:center; }
+  .inline-deck:not(:fullscreen) .topic-head .eyeline { font-size:.65rem; }
+  .inline-deck:not(:fullscreen) .topic-head h2 { font-size:1.25rem; margin:.05rem 0 .1rem; }
+  .inline-deck:not(:fullscreen) .topic-head { margin-bottom:.3rem; }
+  .inline-deck:not(:fullscreen) .topics { flex-wrap:nowrap; overflow-x:auto; padding:.15rem 0; margin-bottom:.38rem; }
+  .inline-deck:not(:fullscreen) .topics button { flex:none; }
 }
 @media (min-width:34.01rem) and (max-width:58rem) and (max-height:27rem) {
   .inline-deck:not(:fullscreen) .page { padding:.58rem .75rem; }

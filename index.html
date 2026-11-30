@@ -9,7 +9,23 @@
   <link rel="icon" href="data:,">
   <link rel="preload" href="assets/stix-two-text.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
-  <link rel="stylesheet" href="slides.css">
+  <link rel="stylesheet" href="slides.css?v=2">
+  <style>
+    /* Keep the slide canvas at 16:9 even when the optional section stylesheet is unavailable. */
+    .slides-player {
+      position: relative;
+      width: 100%;
+      padding-top: calc(56.25% + 6rem); /* 16:9 canvas and two 3rem toolbars */
+    }
+    .slides-player > iframe {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  </style>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -129,7 +145,9 @@
             <a class="slides-external" href="presentation/index.html" target="_blank" rel="noopener" data-slides-presentation>Open in a new tab<span aria-hidden="true"> ↗</span></a>
           </div>
         </header>
-        <iframe class="slides-frame" src="presentation/index.html?embed=1" title="Interactive tutorial slides for Large Language Models for Revenue Management" allowfullscreen></iframe>
+        <div class="slides-player">
+          <iframe class="slides-frame" width="1280" height="816" src="presentation/index.html?embed=1&amp;v=2" title="Interactive tutorial slides for Large Language Models for Revenue Management" allowfullscreen></iframe>
+        </div>
       </div>
     </section>
     <section class="demo-band" id="demos" aria-labelledby="demos-title">
