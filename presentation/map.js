@@ -78,7 +78,11 @@
   }
   function topicHTML(r) {
     const {ch,g}=r;
-    const description = safe(chapterCopy[ch.id]);
+    const {intro, points} = chapterCopy[ch.id];
+    const list = points.length ? '<ul>'+points.map(point =>
+      '<li><strong>'+safe(point.name)+'</strong> '+safe(point.text)+'</li>'
+    ).join('')+'</ul>' : '';
+    const description = '<div class="blurb"><p>'+safe(intro)+'</p>'+list+'</div>';
     const parts=ch.groups.length>1 ? '<nav class="topics" aria-label="Subtopics">'+ch.groups.map((part,j)=>
       '<button data-go="'+topicURL(ch.id,j)+'" aria-current="'+(j===g)+'">'+safe(part.name)+'</button>').join("")+'</nav>' : "";
     const tiles=ch.groups[g].slides.map(i=>{
@@ -86,9 +90,9 @@
       return '<button class="tile" data-page="'+i+'" data-go="'+pageURL(i)+'"><img width="320" height="180" src="'+media(p.thumbnail)+'" alt=""><span class="cap"><span class="num">'+i+'</span>'+safe(p.title)+'</span></button>';
     }).join("");
     const compactDescription = inlineDeck
-      ? '<details class="topic-brief"><summary>Chapter overview</summary><p class="blurb">'+description+'</p></details>'
+      ? '<details class="topic-brief"><summary>Chapter overview</summary>'+description+'</details>'
       : "";
-    return '<div class="page"><header class="topic-head"><p class="eyeline">'+safe(ch.part)+'</p><h2>'+safe(ch.name)+'</h2><p class="blurb">'+description+'</p>'+compactDescription+'</header>'+parts+'<div class="grid">'+tiles+'</div></div>';
+    return '<div class="page"><header class="topic-head"><p class="eyeline">'+safe(ch.part)+'</p><h2>'+safe(ch.name)+'</h2>'+description+compactDescription+'</header>'+parts+'<div class="grid">'+tiles+'</div></div>';
   }
   function slideHTML(r) {
     const page=byNumber.get(r.i);

@@ -24,6 +24,10 @@ h1,h2,h3,p{margin:0}button{border:0}button::-moz-focus-inner{border:0}
 .eyeline,.label{font:560 .76rem/1.35 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--wine)}
 .topic-head{margin-bottom:1.25rem}.topic-head h2{font:450 clamp(1.7rem,3.4vw,3.5rem)/1.12 var(--serif);letter-spacing:-.025em;margin:.3rem 0 .5rem}
 .topic-head .blurb{max-width:75ch;color:var(--muted);font-size:1.03rem}
+.blurb ul { margin:.55em 0 0; padding-inline-start:1.3em; }
+.blurb li + li { margin-top:.3em; }
+.blurb li::marker { color:var(--wine); }
+.blurb li strong { color:var(--ink); font-weight:550; }
 .topics{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;border-block:1px solid var(--rule);padding:.65rem 0;margin-bottom:.9rem}
 .topics button{background:none;border:1px solid transparent;padding:.32rem .62rem;text-align:left;color:var(--ink);font-size:.92rem}
 .topics button[aria-current=true]{color:var(--wine);background:#f0e4e7;border-color:#d1b7bf}.topics button:hover{color:var(--wine)}

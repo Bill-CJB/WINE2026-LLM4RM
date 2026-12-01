@@ -78,6 +78,10 @@ h2 em { color: var(--wine); font-weight: 450; }
 .session h3,.demo-title h3 { font: 475 clamp(1.45rem,2.1vw,2rem)/1.17 var(--serif); letter-spacing: -.006em; }
 .session h3 { margin-top: .95rem; }
 .session p { margin-top: .6rem; color: var(--muted); }
+.program-topic ul { padding-inline-start: 1.3em; margin: .65rem 0 0; font-size: 1.035rem; line-height: 1.58; color: var(--muted); }
+.program-topic li + li { margin-top: .4rem; }
+.program-topic li::marker { color: var(--wine); }
+.program-topic li strong { font-weight: 550; color: var(--ink); }
 .program-topic + .program-topic { margin-top: 1.3rem; padding-top: .3rem; border-top: 1px solid var(--line); }
 .contacts { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 .contacts a { font-size: .94rem; font-weight: 400; color: var(--wine); overflow-wrap: anywhere; }
