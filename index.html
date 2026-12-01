@@ -8,7 +8,7 @@
   <title>Large Language Models for Revenue Management: Introduction and Recent Advances | WINE 2026</title>
   <link rel="icon" href="data:,">
   <link rel="preload" href="assets/stix-two-text.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=6">
+  <link rel="stylesheet" href="site.css?v=7">
   <link rel="stylesheet" href="slides.css?v=5">
   <style>
     /* Keep the slide canvas at 16:9 even when the optional section stylesheet is unavailable. */
@@ -65,29 +65,9 @@
     <section class="section wrap opening" aria-labelledby="overview-title" id="overview">
       <div class="section-heading"><h2 id="overview-title">Overview</h2></div>
       <div class="overview-copy">
-        <p class="lead">How can large language models (LLMs) turn a <em>revenue management</em> problem into a mathematical model?</p>
-        <dl class="overview-map">
-          <div>
-            <dt><a href="#program-introduction">Introduction</a></dt>
-            <dd>Pricing and capacity allocation illustrate how <em>automated optimization modeling</em> turns a problem description and data into a formulation and solver code.</dd>
-          </div>
-          <div>
-            <dt><a href="#part-i">Part I · Fine-tuning methods</a></dt>
-            <dd>LLMs learn reusable modeling patterns from worked examples and solver feedback.</dd>
-          </div>
-          <div>
-            <dt><a href="#part-ii">Part II · Agentic methods</a></dt>
-            <dd>LLM agents use tools and feedback to formulate large-scale problems and reformulate models for decisions under uncertainty.</dd>
-          </div>
-          <div>
-            <dt><a href="#part-iii">Part III · Benchmarks and evaluation</a></dt>
-            <dd>We survey benchmark problems and evaluation criteria, then introduce OR-Bench, a collection built by the operations research community.</dd>
-          </div>
-          <div>
-            <dt><a href="#takeaways">Takeaways and future directions</a></dt>
-            <dd>We close with more realistic benchmarks, end-to-end operations research projects, and the prospect of using LLMs to discover and prove new results.</dd>
-          </div>
-        </dl>
+        <p class="lead">In <em>revenue management</em>, accepting a booking today can mean turning away a higher-paying customer tomorrow. This tutorial explores how large language models (LLMs) can help analysts capture such trade-offs in an optimization model.</p>
+        <p>A planner may describe pricing rules in words and supply demand forecasts and capacity limits in a table. The challenge for <em>automated optimization modeling</em> is to turn that information into a mathematical formulation and the code to solve it.</p>
+        <p>We examine how fine-tuning helps LLMs learn from worked modeling examples and how agents use optimization tools and analyst feedback to refine a formulation. Drawing on benchmarks from retail and airline planning, we discuss how well these methods carry over when the business rules or the scale of the problem change.</p>
       </div>
     </section>
     <section class="program-band" id="program" aria-labelledby="program-title">
