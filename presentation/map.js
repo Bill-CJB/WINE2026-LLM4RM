@@ -22,21 +22,17 @@
   }
   const between = (a,b) => Array.from({length:b-a+1}, (_,i) => a+i);
   const group = (name,first,last) => ({name, slides:between(first,last)});
+  const chapterCopy = JSON.parse(document.getElementById("chapter-copy").textContent);
   const chapters = [
     {id:"introduction",part:"Introduction",name:"The modeling problem",cover:6,
-     description:"A retailer has 60 confirmed orders and space for 100 units. We turn its costs for shortages and leftover stock into an optimization model, then ask a language model to produce the formulation and solver code from the retailer’s description.",
      groups:[group("Revenue management",1,6),group("Language models",7,11)]},
     {id:"fine-tuning",part:"Part I",name:"Fine-tuning methods",cover:17,
-     description:"ORLM learns from examples that pair a problem description with a formulation and solver code. A freight case shows how OR-Instruct creates training examples by changing a shipping rule. We also examine how reinforcement learning uses solver feedback to improve a model’s output.",
      groups:[group("ORLM and training examples",12,17),group("Building the training set",18,26),group("Learning from solver feedback",27,29)]},
     {id:"agentic-methods",part:"Part II",name:"Agentic methods",cover:54,
-     description:"LEAN-LLM-OPT uses fare and demand tables to model airline seat allocation. For stocking under uncertain demand, AutoREM retrieves rules to derive a robust counterpart, while RobustOPT lets the planner specify which demand distributions to consider and review the resulting formulation.",
      groups:[group("Agentic modeling",30,32),group("LEAN-LLM-OPT",33,39),group("AutoREM",40,52),group("RobustOPT",53,67)]},
     {id:"evaluation",part:"Part III",name:"Benchmarks and evaluation",cover:71,
-     description:"A program can run and match a reference objective value even when its constraints allow the wrong decisions. We compare code execution, objective agreement, and formulation equivalence, then examine how OR-Bench collects and checks modeling problems contributed by researchers.",
      groups:[group("Benchmarks and measures",68,71),group("OR-Bench",72,75)]},
     {id:"discussion",part:"Conclusion",name:"Takeaways and Q&A",cover:78,
-     description:"What would show that an agent can carry an operations research project from a first description to a verified solution? We discuss how harder benchmarks might test that ability and invite questions about using language models to discover and prove new optimization results.",
      groups:[group("Takeaways and future directions",76,79)]}
   ];
   const byId = new Map(chapters.map(ch => [ch.id,ch]));
@@ -82,6 +78,7 @@
   }
   function topicHTML(r) {
     const {ch,g}=r;
+    const description = safe(chapterCopy[ch.id]);
     const parts=ch.groups.length>1 ? '<nav class="topics" aria-label="Subtopics">'+ch.groups.map((part,j)=>
       '<button data-go="'+topicURL(ch.id,j)+'" aria-current="'+(j===g)+'">'+safe(part.name)+'</button>').join("")+'</nav>' : "";
     const tiles=ch.groups[g].slides.map(i=>{
@@ -89,9 +86,9 @@
       return '<button class="tile" data-page="'+i+'" data-go="'+pageURL(i)+'"><img width="320" height="180" src="'+media(p.thumbnail)+'" alt=""><span class="cap"><span class="num">'+i+'</span>'+safe(p.title)+'</span></button>';
     }).join("");
     const compactDescription = inlineDeck
-      ? '<details class="topic-brief"><summary>Chapter overview</summary><p class="blurb">'+safe(ch.description)+'</p></details>'
+      ? '<details class="topic-brief"><summary>Chapter overview</summary><p class="blurb">'+description+'</p></details>'
       : "";
-    return '<div class="page"><header class="topic-head"><p class="eyeline">'+safe(ch.part)+'</p><h2>'+safe(ch.name)+'</h2><p class="blurb">'+safe(ch.description)+'</p>'+compactDescription+'</header>'+parts+'<div class="grid">'+tiles+'</div></div>';
+    return '<div class="page"><header class="topic-head"><p class="eyeline">'+safe(ch.part)+'</p><h2>'+safe(ch.name)+'</h2><p class="blurb">'+description+'</p>'+compactDescription+'</header>'+parts+'<div class="grid">'+tiles+'</div></div>';
   }
   function slideHTML(r) {
     const page=byNumber.get(r.i);
