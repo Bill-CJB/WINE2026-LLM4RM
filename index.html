@@ -65,9 +65,9 @@
     <section class="section wrap opening" aria-labelledby="overview-title" id="overview">
       <div class="section-heading"><h2 id="overview-title">Overview</h2></div>
       <div class="overview-copy">
-        <p class="lead">How many units should a retailer stock when unsold inventory is costly and tomorrow’s demand is uncertain?</p>
-        <p>We use this newsvendor problem to follow a decision from a manager’s description to equations and solver code. We compare two ways to build the model with a large language model (LLM). One trains the LLM on worked examples. The other gives it tools and feedback to revise a formulation.</p>
-        <p>The same stocking decision also gives us a way to test a model. If two formulations return the same order quantity today, will they still agree when demand or costs change?</p>
+        <p class="lead">How can large language models (LLMs) help analysts build and verify the optimization models behind revenue management decisions?</p>
+        <p>An airline allocates limited seats across fare classes. A retailer chooses which products to offer and how much stock to carry. In each case, the analyst must turn business rules and demand data into a model that captures the trade-offs among revenue, cost, and capacity.</p>
+        <p>We survey two approaches to this modeling task. Fine-tuned LLMs learn to write formulations and solver code from worked examples. LLM agents break the task into steps and use tools and feedback to revise their work. We then examine how to test whether the resulting model represents the decision the manager actually faces.</p>
       </div>
     </section>
     <section class="program-band" id="program" aria-labelledby="program-title">
@@ -82,23 +82,23 @@
             <header class="session-head"><strong id="program-time"><time datetime="2026-12-01T13:30:00+08:00">13:30</time>–<time datetime="2026-12-01T15:00:00+08:00">15:00</time> HKT</strong></header>
             <div class="program-topic">
               <h3>Introduction</h3>
-              <p>A retailer has 60 firm orders and room to stock 100 units. This simple newsvendor problem shows how a manager’s description becomes a decision variable, an objective, and constraints.</p>
+              <p>We introduce optimization in revenue management through a brief newsvendor example. It shows how an analyst translates a business decision into variables, an objective, and constraints. We then introduce supervised fine-tuning and tool-using LLM agents as two approaches to automating that translation.</p>
             </div>
             <div class="program-topic">
               <h3>Part I · Fine-tuning methods</h3>
-              <p>ORLM learns to write formulations and solver code from worked examples. A freight example shows how OR-Instruct creates new training cases by changing a shipping rule or rephrasing the request.</p>
+              <p>ORLM uses OR-Instruct to build training examples that vary the business rules, the wording of a request, or the mathematical formulation. We then examine how LLMOPT structures and corrects a formulation, how SIRL learns from solver feedback, and how OptiMind-RL combines guidance for each problem class with reinforcement learning over successive revisions.</p>
             </div>
             <div class="program-topic">
               <h3>Part II · Agentic methods</h3>
-              <p>LEAN-LLM-OPT builds an airline seat allocation model from fare and demand tables. We return to stocking under uncertain demand to see how AutoREM reuses reformulation rules and how RobustOPT lets planners choose what to protect against.</p>
+              <p>LEAN-LLM-OPT divides large modeling tasks among agents. Its airline example shows how fare and demand tables become a seat allocation model. For decisions under uncertainty, AutoREM reuses earlier derivations to turn robust models into forms a solver can handle. With RobustOPT, analysts specify the uncertainty in a robust or distributionally robust model and check feasibility and worst-case cost for individual decisions.</p>
             </div>
             <div class="program-topic">
               <h3>Part III · Benchmarks and evaluation</h3>
-              <p>How can two formulations give the same optimal value yet represent different decisions? We compare tests for code execution, objective agreement, and model equivalence, then examine how OR-Bench collects and checks problems contributed by the research community.</p>
+              <p>We trace the progression from linear programming word problems in NL4Opt to retail inventory planning in RetailOpt-190 and airline revenue management in Air-NRM. A program can run and match the reference optimum even if its constraints admit the wrong decisions. We examine how to assess formulation equivalence and how OR-Bench collects and checks problems contributed by researchers.</p>
             </div>
             <div class="program-topic">
               <h3>Conclusion and Q&amp;A</h3>
-              <p>We close with audience questions and research directions, including how to evaluate agents on a full operations research project and whether LLMs can discover and prove new optimization results.</p>
+              <p>We bring together the roles of training data, solver feedback, and human judgment in reliable modeling. The closing discussion looks at how more realistic benchmarks could test agents on complete operations research projects and whether LLMs could help discover and prove new theoretical results.</p>
             </div>
           </article>
         </div>
