@@ -24,14 +24,14 @@
   const group = (name,first,last) => ({name, slides:between(first,last)});
   const chapterCopy = JSON.parse(document.getElementById("chapter-copy").textContent);
   const chapters = [
-    {id:"introduction",part:"Introduction",name:"The modeling problem",cover:6,
-     groups:[group("Revenue management",1,6),group("Language models",7,11)]},
-    {id:"fine-tuning",part:"Part I",name:"Fine-tuning methods",cover:17,
-     groups:[group("ORLM and training examples",12,17),group("Building the training set",18,26),group("Learning from solver feedback",27,29)]},
-    {id:"agentic-methods",part:"Part II",name:"Agentic methods",cover:54,
-     groups:[group("Agentic modeling",30,32),group("LEAN-LLM-OPT",33,39),group("AutoREM",40,52),group("RobustOPT",53,67)]},
-    {id:"evaluation",part:"Part III",name:"Benchmarks and evaluation",cover:71,
-     groups:[group("Benchmarks and measures",68,71),group("OR-Bench",72,75)]},
+    {id:"introduction",part:"Introduction",name:"The modeling problem",cover:5,
+     groups:[group("Revenue management",1,7),group("Language models",8,12)]},
+    {id:"fine-tuning",part:"Part I",name:"Fine-tuning methods",cover:18,
+     groups:[group("ORLM and training examples",13,18),group("Building the training set",19,27),group("Learning from solver feedback",28,30)]},
+    {id:"agentic-methods",part:"Part II",name:"Agentic methods",cover:55,
+     groups:[group("Agentic modeling",31,33),group("LEAN-LLM-OPT",34,40),group("AutoREM",41,53),group("RobustOPT",54,68)]},
+    {id:"evaluation",part:"Part III",name:"Benchmarks and evaluation",cover:72,
+     groups:[group("Benchmarks and measures",69,72),group("OR-Bench",73,75)]},
     {id:"discussion",part:"Conclusion",name:"Takeaways and Q&A",cover:78,
      groups:[group("Takeaways and future directions",76,79)]}
   ];
@@ -40,12 +40,13 @@
   const pageURL = i => "slide/"+i;
   const topicURL = (id,g=0) => "topic/"+id+(g ? "/"+g : "");
   const safe = value => String(value).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const media = path => "media/"+path;
+  const media = path => "media/"+path+"?v=6";
   function route() {
     let [type, id, sub] = location.hash.slice(1).split("/");
     // Bookmarks from the earlier case route open the same slide in the main sequence.
     if (type === "case" || (type === "topic" && id === "case")) {
-      const page = type === "topic" ? 6 : Number(id);
+      const previousPage = type === "topic" ? 6 : Number(id);
+      const page = previousPage >= 2 && previousPage <= 74 ? previousPage + 1 : previousPage;
       if (byNumber.has(page)) {
         history.replaceState(null, "", "#" + pageURL(page));
         type = "slide";
