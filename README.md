@@ -10,4 +10,6 @@ Select **Download PDF** on the homepage for a copy of the slides, or [download t
 
 ## Website
 
-Visit the [WINE 2026 LLM4RM tutorial website](https://bill-cjb.github.io/WINE2026-LLM4RM/), or open `index.html` in a browser to use the site offline. Slide videos, images, and fonts are included. The full tutorial recording opens on Zoom and requires an internet connection.
+Watch the [tutorial recording](https://bill-cjb.github.io/WINE2026-LLM4RM/#recording) below the slide viewer. The player includes English captions, seeking, and full-screen playback.
+
+To view the site locally with captions and seeking, serve this directory with an HTTP server that supports byte-range requests. The recording, slide videos, images, and fonts are included.

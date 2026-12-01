@@ -1,8 +1,8 @@
-// Keep the two narrated demonstrations from speaking over each other.
-const demonstrations = document.querySelectorAll("video");
-for (const player of demonstrations) {
+// Playing a recording or demo pauses the other videos on the page.
+const players = document.querySelectorAll("video");
+for (const player of players) {
   player.addEventListener("play", () => {
-    for (const other of demonstrations) {
+    for (const other of players) {
       if (other !== player && !other.paused) other.pause();
     }
   });
