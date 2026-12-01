@@ -27,6 +27,7 @@ h1,h2,h3,p{margin:0}button{border:0}button::-moz-focus-inner{border:0}
 .blurb ul { margin:.55em 0 0; padding-inline-start:1.3em; }
 .blurb li + li { margin-top:.3em; }
 .blurb li::marker { color:var(--wine); }
+.blurb p em { color:var(--wine); font-style:normal; }
 .blurb li strong { color:var(--ink); font-weight:550; }
 .topics{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;border-block:1px solid var(--rule);padding:.65rem 0;margin-bottom:.9rem}
 .topics button{background:none;border:1px solid transparent;padding:.32rem .62rem;text-align:left;color:var(--ink);font-size:.92rem}

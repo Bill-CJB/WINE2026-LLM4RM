@@ -80,10 +80,13 @@
   function topicHTML(r) {
     const {ch,g}=r;
     const {intro, points} = chapterCopy[ch.id];
+    const runs = Array.isArray(intro) ? intro : [intro];
+    const summary = runs.map(run => typeof run === "string"
+      ? safe(run) : "<em>"+safe(run.em)+"</em>").join("");
     const list = points.length ? '<ul>'+points.map(point =>
       '<li><strong>'+safe(point.name)+'</strong> '+safe(point.text)+'</li>'
     ).join('')+'</ul>' : '';
-    const description = '<div class="blurb"><p>'+safe(intro)+'</p>'+list+'</div>';
+    const description = '<div class="blurb"><p>'+summary+'</p>'+list+'</div>';
     const parts=ch.groups.length>1 ? '<nav class="topics" aria-label="Subtopics">'+ch.groups.map((part,j)=>
       '<button data-go="'+topicURL(ch.id,j)+'" aria-current="'+(j===g)+'">'+safe(part.name)+'</button>').join("")+'</nav>' : "";
     const tiles=ch.groups[g].slides.map(i=>{

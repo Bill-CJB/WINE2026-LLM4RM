@@ -17,7 +17,7 @@
 }
 .slides-external { color: var(--wine); font: 400 .94rem/1.35 var(--sans); }
 .recording { margin-top: clamp(2rem, 4vw, 3.5rem); padding-top: clamp(1.5rem, 3vw, 2.5rem); border-top: 1px solid var(--line); }
-.recording-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .55rem 1.5rem; margin-bottom: 1rem; }
+.recording-head { margin-bottom: 1rem; }
 .recording h3 { font: 475 clamp(1.45rem,2.1vw,2rem)/1.17 var(--serif); }
 .recording p { color: var(--muted); font-size: .88rem; margin-top: .2rem; }
 .recording video { outline: 1px solid var(--line); }

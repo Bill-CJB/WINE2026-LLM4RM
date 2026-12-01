@@ -68,6 +68,7 @@ h2 em { color: var(--wine); font-weight: 450; }
 .overview-copy>p:not(.lead),.session p,.person p,.demo-grid p { font-size: 1.035rem; line-height: 1.62; }
 .overview-copy>p:not(.lead) { color: var(--muted); margin-top: .75rem; }
 .overview-copy em { color: var(--wine); font-style: normal; font-weight: 550; }
+.program-topic p em { color: var(--wine); font-style: normal; }
 .lead { font: 425 clamp(1.65rem,2.3vw,2.32rem)/1.22 var(--serif); letter-spacing: 0; margin-bottom: 1.05rem; max-width: 44rem; }
 .program-band { background: #efede8; }
 .session-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1.2rem; border-bottom: 1.5px solid var(--wine); padding-bottom: .7rem; }
