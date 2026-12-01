@@ -1,2193 +1,2288 @@
 WEBVTT
 
+welcome-01
+00:00:04.020 --> 00:00:06.100
+Dear friends and colleagues,
+
+welcome-02
+00:00:07.100 --> 00:00:09.300
+I'm Ruihao from Cornell University.
+
+welcome-03
+00:00:10.260 --> 00:00:14.700
+Welcome to our tutorial on large language models
+for revenue management.
+
+welcome-04
+00:00:16.180 --> 00:00:18.350
+Challenges in travel arrangements kept me
+
+welcome-05
+00:00:18.350 --> 00:00:22.950
+from joining you in person
+on HKU’s fabulous campus today.
+
+welcome-06
+00:00:23.760 --> 00:00:26.050
+I wish I could be there, but I’m sure
+
+welcome-07
+00:00:26.050 --> 00:00:29.200
+you’re in excellent hands with my colleagues
+Jinbiao and Hanzhang.
+
+welcome-08
+00:00:30.420 --> 00:00:34.200
+Today, we will explore recent advances
+
+welcome-09
+00:00:34.200 --> 00:00:36.200
+in LLMs for revenue management.
+
+welcome-10
+00:00:36.800 --> 00:00:39.250
+And we will focus on one particular question.
+
+welcome-11
+00:00:39.760 --> 00:00:42.220
+That is, how can we use these AI models
+
+welcome-12
+00:00:42.220 --> 00:00:45.180
+to turn the description of a business problem
+
+welcome-13
+00:00:45.180 --> 00:00:47.250
+into an optimization model?
+
+welcome-14
+00:00:48.600 --> 00:00:52.200
+We will start by looking at why this task
+remains challenging,
+
+welcome-15
+00:00:52.540 --> 00:00:55.140
+even for today’s most capable LLMs.
+
+welcome-16
+00:00:55.350 --> 00:01:00.600
+Then we will walk through some of the
+pioneering works in this area.
+
+welcome-17
+00:01:01.760 --> 00:01:04.540
+Finally, we will discuss some open challenges
+
+welcome-18
+00:01:04.540 --> 00:01:07.400
+and introduce OR-Bench,
+
+welcome-19
+00:01:07.400 --> 00:01:10.320
+a community-sourced benchmark
+we’ve been working on
+
+welcome-20
+00:01:10.320 --> 00:01:13.460
+to evaluate automated optimization modeling.
+
+welcome-21
+00:01:14.640 --> 00:01:18.100
+With that, I’ll hand things over
+to Jinbiao and Hanzhang.
+
+welcome-22
+00:01:18.640 --> 00:01:20.600
+I hope you enjoy the tutorial.
+
 1
-00:00:04.000 --> 00:00:21.759
+00:01:25.800 --> 00:01:43.559
 Optimization plays a central role in revenue management. Here are four examples. Resource allocation in healthcare, dynamic pricing in e-commerce, vehicle dispatching in ride-hailing, and assortment optimization in retail.
 
 2
-00:00:22.110 --> 00:00:26.250
+00:01:43.910 --> 00:01:48.050
 Okay.
 
 3
-00:00:27.350 --> 00:00:27.750
+00:01:49.150 --> 00:01:49.550
 Oh.
 
 4
-00:00:28.280 --> 00:00:30.310
+00:01:50.080 --> 00:01:52.110
 Okay, wait.
 
 5
-00:00:31.200 --> 00:00:32.610
+00:01:53.000 --> 00:01:54.410
 Chase, honestly.
 
 6
-00:00:33.540 --> 00:00:36.630
+00:01:55.340 --> 00:01:58.430
 Yeah, yeah, yeah.
 
 7
-00:00:39.820 --> 00:00:41.909
+00:02:01.620 --> 00:02:03.709
 Sorry, persuade.
 
 8
-00:00:42.400 --> 00:00:43.360
+00:02:04.200 --> 00:02:05.160
 Hmm.
 
 9
-00:00:45.740 --> 00:00:46.760
+00:02:07.540 --> 00:02:08.560
 P?
 
 10
-00:00:48.800 --> 00:00:52.870
+00:02:10.600 --> 00:02:14.670
 I think that's good, oh, okay, okay, okay.
 
 11
-00:01:03.140 --> 00:01:13.640
+00:02:24.940 --> 00:02:35.440
 Okay, sorry for the interrupting. Here, this figure, illustrates how we solve these, different optimization problems.
 
 12
-00:01:14.360 --> 00:01:29.969
+00:02:36.160 --> 00:02:51.769
 Think of all the inputs as ingredients going into the pods, including the data, decision variables, constraints, objective functions, solvers, domain knowledge, and modeling experience.
 
 13
-00:01:29.970 --> 00:01:38.640
+00:02:51.770 --> 00:03:00.440
 Traditionally, we need an experienced, optimization expert to bring these, ingredients together.
 
 14
-00:01:38.640 --> 00:01:50.789
+00:03:00.440 --> 00:03:12.589
 The expert builds a mathematical model using a modeling language or system, and then uses an appropriate solver to obtain optimal solutions.
 
 15
-00:01:51.140 --> 00:02:01.650
+00:03:12.940 --> 00:03:23.450
 In revenue management, this process helps us turn business objectives, such as minimizing revenue, into actionable decisions.
 
 16
-00:02:01.780 --> 00:02:06.179
+00:03:23.580 --> 00:03:27.979
 So, what does this process look like in practice?
 
 17
-00:02:07.760 --> 00:02:20.870
+00:03:29.560 --> 00:03:42.670
 Okay, this slide, shows the optimization workflow from the, organization, to problem and data, to the mathematical model, and finally to solution.
 
 18
-00:02:21.680 --> 00:02:29.300
+00:03:43.480 --> 00:03:51.100
 Consider a retailer whose goal is to meet demand and limit inventory waste.
 
 19
-00:02:29.490 --> 00:02:42.389
+00:03:51.290 --> 00:04:04.189
 We define the problem, collect the relevant data, formulate a mathematical model, and use a solver to obtain an optimal decision.
 
 20
-00:02:42.560 --> 00:02:55.620
+00:04:04.360 --> 00:04:17.420
 As we move from right to left, the information becomes increasingly unstructured. This makes the corresponding steps increasingly difficult to automate.
 
 21
-00:02:55.900 --> 00:03:00.379
+00:04:17.700 --> 00:04:22.179
 Given a mathematical model, LM agents
 
 22
-00:03:00.540 --> 00:03:19.600
+00:04:22.340 --> 00:04:41.400
 today can already use a solver to find solutions. So, we focus on a more challenging question, automatic optimization modeling. How can LRMs turn informal requirements and data into a mathematical model?
 
 23
-00:03:21.360 --> 00:03:39.590
+00:04:43.160 --> 00:05:01.390
 So let's use a simple version of the news vendor problem as our running example. Customers have placed firm orders from 60 units. The retailer can store up to 100 units, each and few units.
 
 24
-00:03:39.590 --> 00:03:57.030
+00:05:01.390 --> 00:05:18.830
 costs $6. Each level… each leftover unit costs $2. How much should be the retailer stock? For this problem, the optimal solution is to stock 60 units, and all orders are few.
 
 25
-00:03:57.280 --> 00:04:02.340
+00:05:19.080 --> 00:05:24.140
 With no left over. The total cost is zero, the minimum possible.
 
 26
-00:04:03.970 --> 00:04:10.280
+00:05:25.770 --> 00:05:32.080
 So now let's, turn to the large language… large language models, LLMs.
 
 27
-00:04:10.400 --> 00:04:20.580
+00:05:32.200 --> 00:05:42.380
 And LLM is a transformer-like neural network that uses the current tokens to predict the next token.
 
 28
-00:04:20.910 --> 00:04:40.399
+00:05:42.710 --> 00:06:02.199
 Here is a simple example. The BOS, actually is a special token that denotes the beginning of the sequence. So the input is shipped to the… in the first pass, the LM predicts the store
 
 29
-00:04:40.400 --> 00:04:53.500
+00:06:02.200 --> 00:06:15.300
 token. We append that token to the input. The next position is then today. In the third pass, the LMPD's, period. In the fourth pass, the LMPD's EOS.
 
 30
-00:04:53.550 --> 00:04:56.010
+00:06:15.350 --> 00:06:17.810
 Which denotes the end of the sequence.
 
 31
-00:04:56.160 --> 00:05:05.449
+00:06:17.960 --> 00:06:27.249
 And the generation stops. So, the LLM autoregressively constructs a response one token at a time.
 
 32
-00:05:08.040 --> 00:05:22.489
+00:06:29.840 --> 00:06:44.289
 The next concept is the super-ass fine tuning, SFT. Sft updates, between LM's weights using, pair requests and reference responses.
 
 33
-00:05:22.670 --> 00:05:35.919
+00:06:44.470 --> 00:06:57.719
 As shown here, the LLM makes token predictions, which are compared with the reference tokens to compute the training loss. We then use these laws to update the trainable ways.
 
 34
-00:05:35.920 --> 00:05:44.740
+00:06:57.720 --> 00:07:06.540
 By repeating this process across many training examples, we finally can obtain a fine-tuned AOM.
 
 35
-00:05:46.480 --> 00:05:58.949
+00:07:08.280 --> 00:07:20.749
 Another concern is LLM agent. An LLM agent interacts with its environment through multiple runs of LLM calls and tool use.
 
 36
-00:05:59.210 --> 00:06:01.420
+00:07:21.010 --> 00:07:23.220
 Suppose we ask…
 
 37
-00:06:01.560 --> 00:06:12.260
+00:07:23.360 --> 00:07:34.060
 Where does the library close today? In the first call, the LLM will choose a tool and search the library website.
 
 38
-00:06:12.540 --> 00:06:32.050
+00:07:34.340 --> 00:07:53.850
 Then, in the second call, it uses the search result to open the hours page. Then the page reader returns the opening hours, and in the third call, the LM returns the answer. The library closes at 6pm.
 
 39
-00:06:34.350 --> 00:06:42.080
+00:07:56.150 --> 00:08:03.880
 Okay, now let's look at how we can use LLMs to automate optimization modeling.
 
 40
-00:06:42.310 --> 00:06:54.840
+00:08:04.110 --> 00:08:16.640
 LLMs are particularly promising for this task, because they can understand natural language descriptions, work with mathematical expressions, and generate code.
 
 41
-00:06:54.910 --> 00:07:12.580
+00:08:16.710 --> 00:08:34.380
 For the same news vendor problem, we provide the problem description and data to an LM, such as GPT, Cloud, or DeepSeq. The LLM generates the mathematical formulation and solving code, as shown on the right.
 
 42
-00:07:12.840 --> 00:07:22.080
+00:08:34.640 --> 00:08:43.880
 We can then run the code with a solver to obtain the optimal decision. This is what we mean by automated optimization modeling.
 
 43
-00:07:24.140 --> 00:07:26.140
+00:08:45.940 --> 00:08:47.940
 So,
 
 44
-00:07:26.140 --> 00:07:47.529
+00:08:47.940 --> 00:09:09.329
 Our tutorial focus is LLM-based automated optimization modeling. In part one, we will introduce fire tuning methods, focusing on the ORLM paper. In part two, we will introduce Agentic methods. Through three of our works, LIN, LLM Opt, Autorem, and RobustOpt.
 
 45
-00:07:47.780 --> 00:07:59.209
+00:09:09.580 --> 00:09:21.009
 In part 3, we will discuss benchmarks and evaluation criteria, and introduce our OR Bench, a community-sourced benchmark for automated optimization modeling.
 
 46
-00:08:00.060 --> 00:08:04.199
+00:09:21.860 --> 00:09:25.999
 Okay, let's now move on the part one, fine-tuning methods.
 
 47
-00:08:06.610 --> 00:08:25.320
+00:09:28.410 --> 00:09:47.120
 Fine-tuning adapts between LM to generate formulations and solving code. As shown here, we use training data and training loss to update the LM's ways. After fine-tuning, we evaluate the fine-two LM on text data.
 
 48
-00:08:25.430 --> 00:08:38.429
+00:09:47.230 --> 00:10:00.229
 There are two key challenges. First, how do we obtain training data? We need to collect expert cases, generate diverse variants, and check the models and solving code.
 
 49
-00:08:38.810 --> 00:08:50.300
+00:10:00.610 --> 00:10:12.100
 Second, how do we decide the training algorithm? We need to choose the objective and feedback signal, and test the model on unseen problem families.
 
 50
-00:08:52.030 --> 00:09:02.269
+00:10:13.830 --> 00:10:24.069
 Let's now introduce OILM, a customizable framework for fine-tuning LLMs for automated optimization modeling.
 
 51
-00:09:02.480 --> 00:09:05.850
+00:10:24.280 --> 00:10:27.650
 published in Operations Research in 2025.
 
 52
-00:09:07.300 --> 00:09:15.880
+00:10:29.100 --> 00:10:37.680
 For optimization modeling, ORLM identifies four data requirements. First, comprehensive coverage.
 
 53
-00:09:15.910 --> 00:09:27.369
+00:10:37.710 --> 00:10:49.169
 various applications, problem types, and difficulty. Second, environmental adaptability. Change an objective or constraint as business needs change.
 
 54
-00:09:27.420 --> 00:09:37.520
+00:10:49.220 --> 00:10:59.320
 Third, linguistic diversity express the same idea in different ways, such as inventory overflow or exact stock.
 
 55
-00:09:38.130 --> 00:09:47.599
+00:10:59.930 --> 00:11:09.399
 Fourth, techniques variability, re-represent the same requirement with, alternative formulations.
 
 56
-00:09:48.270 --> 00:09:58.019
+00:11:10.070 --> 00:11:19.819
 However, current public training cases are scarce, and industrial examples are often private.
 
 57
-00:10:00.980 --> 00:10:20.089
+00:11:22.780 --> 00:11:41.889
 Here is an example of the expected training data. The input is a natural language problem, and the output contains the mathematical formulation and solving code. In this example, a company wants to transport 25 tons of cargo using trucks, airplanes, and ships.
 
 58
-00:10:20.090 --> 00:10:23.379
+00:11:41.890 --> 00:11:45.179
 Trucks and ships cannot be selected together.
 
 59
-00:10:23.390 --> 00:10:33.110
+00:11:45.190 --> 00:11:54.910
 This requirement is represented by the mutual exclusion constraint in the mathematical model, and implemented in the solving code on the right.
 
 60
-00:10:35.280 --> 00:10:50.130
+00:11:57.080 --> 00:12:11.930
 To generate training data, ORLM proposed OR instruct. It starts with, 686 seed cases and uses two strategies, expansion and augmentation.
 
 61
-00:10:50.250 --> 00:10:55.469
+00:12:12.050 --> 00:12:17.269
 Expansion generates new examples across application scenarios.
 
 62
-00:10:55.880 --> 00:11:01.020
+00:12:17.680 --> 00:12:22.820
 Why augmentation creates variants of existing examples.
 
 63
-00:11:01.470 --> 00:11:12.169
+00:12:23.270 --> 00:12:33.969
 The generate example… the generated examples go through, filtering and, add it back to the training data pool.
 
 64
-00:11:12.440 --> 00:11:20.050
+00:12:34.240 --> 00:12:41.850
 After two rounds of expansion, augmentation, and filtering, the authors obtained
 
 65
-00:11:20.430 --> 00:11:24.379
+00:12:42.230 --> 00:12:46.179
 About, 32,000 training examples.
 
 66
-00:11:26.580 --> 00:11:35.289
+00:12:48.380 --> 00:12:57.089
 Okay, now, the first strategy is, expansion for the, requirement one, comprehensive coverage.
 
 67
-00:11:36.440 --> 00:11:53.620
+00:12:58.240 --> 00:13:15.420
 Q1 application scenario sample from a list of 1G scenarios, and three reference examples. GBT4 generates a new training example, including a question, model, and code.
 
 68
-00:11:54.170 --> 00:12:03.909
+00:13:15.970 --> 00:13:25.709
 However, none of the 50 expansion cases reviewed by hand was rated hard, so this motivates the second strategy.
 
 69
-00:12:05.130 --> 00:12:19.090
+00:13:26.930 --> 00:13:40.890
 The second strategy is augmentation for problem-solution diversity. We start with a seed problem, and it's solution, and vary the task, the wording, or the formulation.
 
 70
-00:12:19.430 --> 00:12:29.890
+00:13:41.230 --> 00:13:51.690
 There are three operations, altering objective and constraints, refacing questions, and incorporating, multiple modeling techniques.
 
 71
-00:12:30.230 --> 00:12:35.520
+00:13:52.030 --> 00:13:57.320
 Let's use the same freight problem to illustrate these three operations.
 
 72
-00:12:38.120 --> 00:12:53.120
+00:13:59.920 --> 00:14:14.920
 The first operation is altering, altering objectives and constraints. Here, a new freight policy is added. Selecting trucks also requires selecting airplates.
 
 73
-00:12:53.320 --> 00:13:05.889
+00:14:15.120 --> 00:14:27.689
 This gives us a new constraint. X1 is less than or equal to X2. The new requirement changes the question, the mathematical model, and the code.
 
 74
-00:13:08.050 --> 00:13:17.869
+00:14:29.850 --> 00:14:39.669
 The second operation is revising questions. We describe the same list cost failed problem, in different words.
 
 75
-00:13:18.200 --> 00:13:27.420
+00:14:40.000 --> 00:14:49.220
 So, both problems have the same demand, causes, capacity limits, and truck-ship exclusion.
 
 76
-00:13:27.790 --> 00:13:31.539
+00:14:49.590 --> 00:14:53.339
 So the formulation and solving code remained unchanged.
 
 77
-00:13:33.210 --> 00:13:46.139
+00:14:55.010 --> 00:15:07.939
 The third operation is incorporating multiple modeling techniques. Here, we keep the freight request and express the truck-ship exclusion with another formulation.
 
 78
-00:13:46.270 --> 00:13:52.820
+00:15:08.070 --> 00:15:14.620
 Instead of the original mutual exclusion constraint, we use a big M formulation.
 
 79
-00:13:52.950 --> 00:13:56.800
+00:15:14.750 --> 00:15:18.600
 So for, binary choices and M,
 
 80
-00:13:57.190 --> 00:14:03.680
+00:15:18.990 --> 00:15:25.480
 At least one. Both constraints forbid selecting trucks and ships together.
 
 81
-00:14:06.000 --> 00:14:15.270
+00:15:27.800 --> 00:15:37.070
 Then, after, expansion and augmentation, the generated examples go through, post-proposing and, filtering.
 
 82
-00:14:15.640 --> 00:14:33.599
+00:15:37.440 --> 00:15:55.399
 After each round, the authors fix minor COPT API errors and discard examples whose code fails to run. In the final round, they remove duplicate questions and examples that overlap with evaluation benchmarks.
 
 83
-00:14:33.780 --> 00:14:43.520
+00:15:55.580 --> 00:16:05.320
 About, 39% of, generated examples were, filtered out per route on average.
 
 84
-00:14:45.590 --> 00:15:05.390
+00:16:07.390 --> 00:16:27.190
 So here are, some statistics about the generated data. The oldest group, 1,500, expanded, scenarios into, 16 industries and the training problems into 8 types.
 
 85
-00:15:05.560 --> 00:15:13.930
+00:16:27.360 --> 00:16:35.730
 The most common types of optimization problems here are mixed integer programming, integer programming, and linear programming.
 
 86
-00:15:15.860 --> 00:15:27.499
+00:16:37.660 --> 00:16:49.299
 Okay, now let's look at the, performance of OILM on four datasets. Nl for Opt, Marmo EZLP, Marmo Complex LP, and Industrial OR.
 
 87
-00:15:27.620 --> 00:15:37.750
+00:16:49.420 --> 00:16:59.550
 Here, accuracy measures whether the LM-generated code produces the reference objective value.
 
 88
-00:15:37.840 --> 00:15:48.999
+00:16:59.640 --> 00:17:10.799
 On average, ORLM outperforms standard GBD4 and other open-source LLMs, approaching the accuracy of senior undergraduates.
 
 89
-00:15:51.000 --> 00:15:56.209
+00:17:12.800 --> 00:17:18.009
 The author also conduct a study on problem-solving efficiency.
 
 90
-00:15:57.050 --> 00:16:13.070
+00:17:18.850 --> 00:17:34.870
 30 participants tackle several problems. Group A works independently, and Group B use ORLM. The left panel shows total solution time, and the right panel shows the modeling accuracy.
 
 91
-00:16:13.240 --> 00:16:20.470
+00:17:35.040 --> 00:17:42.270
 In this study, the OILM-assisted group finished faster and solved more problems correctly.
 
 92
-00:16:22.540 --> 00:16:28.000
+00:17:44.340 --> 00:17:49.800
 Okay, beyond, beyond ORLM, let me briefly,
 
 93
-00:16:28.240 --> 00:16:31.940
+00:17:50.040 --> 00:17:53.740
 Highlight 3 other fine-tuning methods.
 
 94
-00:16:32.090 --> 00:16:46.159
+00:17:53.890 --> 00:18:07.959
 For example, first, LLN Opt combines, five-element, structure formulation, the KTO model alignment technique, and text-time self-correction.
 
 95
-00:16:47.350 --> 00:16:59.209
+00:18:09.150 --> 00:18:21.009
 The next work is solver-informed reinforcement learning. Its key idea is to decide the reinforcement learning reward based on the solver feedback and model files.
 
 96
-00:17:00.610 --> 00:17:14.850
+00:18:22.410 --> 00:18:36.650
 And finally, Optimi distills recurring formulation errors into class-specific hints, and uses multi-run reinforcement learning to teach LLMs to rewrite its formulations.
 
 97
-00:17:16.450 --> 00:17:27.449
+00:18:38.250 --> 00:18:49.249
 Okay, that concludes part one on fine-tuning methods. So I will now hand over to Hanzhang, who will take us through the rest of the tutorial.
 
 98
-00:17:27.660 --> 00:17:33.290
+00:18:49.460 --> 00:18:55.090
 Thank you. Can you also take questions, for part one, yes? Yeah. Any… If there's any.
 
 99
-00:17:36.600 --> 00:17:41.359
+00:18:58.400 --> 00:19:03.159
 Okay, so if not, then, yeah, so we can head into the part two. Yeah, thanks, Jinbiao.
 
 100
-00:17:41.700 --> 00:17:43.650
+00:19:03.500 --> 00:19:05.450
 Oh, question, yeah, go ahead, yeah.
 
 101
-00:17:44.420 --> 00:17:49.490
+00:19:06.220 --> 00:19:11.290
 Some applications, you might need some, like, you might have some data points.
 
 102
-00:17:51.010 --> 00:17:57.930
+00:19:12.810 --> 00:19:19.730
 Correct. Is that something that, like, is that at all I'm feeling so obedient about, or did you just kind of assume that data is securely?
 
 103
-00:17:58.060 --> 00:18:01.119
+00:19:19.860 --> 00:19:22.919
 Yeah, very good question. Actually, yeah, so that's…
 
 104
-00:18:01.330 --> 00:18:12.550
+00:19:23.130 --> 00:19:34.350
 I think we will… we will start to touch on that part in Part 2, but, like, in part one methods, yeah, basically you can assume, like, all… all the papers, I believe, already assume we have, like, a, like.
 
 105
-00:18:12.640 --> 00:18:25.769
+00:19:34.440 --> 00:19:47.569
 a good knowledge of the distribution of the uncertainty in the dataset, so we will just pretend there's no need to forecast. So that's what happened for what we have seen so far, yeah.
 
 106
-00:18:27.680 --> 00:18:30.760
+00:19:49.480 --> 00:19:52.560
 Okay. Okay. Yeah. Alright.
 
 107
-00:18:30.970 --> 00:18:46.350
+00:19:52.770 --> 00:20:08.150
 Yeah, so, yeah, I think, yeah, that's a really great question. So, I think, that's, that's, essentially one of the, the, the big, motivations for some of the developments for the Part 2 developments. So Part 2 contains, mostly, three written papers.
 
 108
-00:18:46.350 --> 00:18:54.069
+00:20:08.150 --> 00:20:15.869
 including, myself and, and, and some other, colleagues, and Jinbiao, and other people. So,
 
 109
-00:18:54.130 --> 00:19:01.649
+00:20:15.930 --> 00:20:23.449
 So if you look at the, the, the outline, right, so we will start talking about a lean, LM OPT framework. So this is…
 
 110
-00:19:01.800 --> 00:19:08.339
+00:20:23.600 --> 00:20:30.139
 I think that the project started, slightly later than the ORLM project that you've just seen.
 
 111
-00:19:08.340 --> 00:19:30.289
+00:20:30.140 --> 00:20:52.089
 It's also, like, Agentic, one of the first workflow, type of work in the, in the literature. And then, we, we head into the, the, the auto-RAM and robust OPT system, where, we took a more, sophisticated approach on, trying to combine the data estimation procedure in, with the, the, the, the,
 
 112
-00:19:30.290 --> 00:19:32.109
+00:20:52.090 --> 00:20:53.909
 Foundation formulation.
 
 113
-00:19:32.110 --> 00:19:41.930
+00:20:53.910 --> 00:21:03.730
 Okay, so let's, get into that. So an overview of these papers, right? So, we have just seen the SFT, type of methods.
 
 114
-00:19:42.000 --> 00:19:47.600
+00:21:03.800 --> 00:21:09.400
 But, during, like,
 
 115
-00:19:48.200 --> 00:20:00.469
+00:21:10.000 --> 00:21:22.269
 I think, sometime, last year, right? So, there are actually more, approaches, actually, becoming, Agentic, and, essentially, we, we, we can try, try to build, like, a smartly build a system so that.
 
 116
-00:20:00.470 --> 00:20:14.609
+00:21:22.270 --> 00:21:36.409
 We just heavily rely on the already inbuilt ability of the pre-trained LMs, but we try to instruct them so that LMs can be able to use the tools even without fine-tuning the LM parameters.
 
 117
-00:20:14.610 --> 00:20:28.670
+00:21:36.410 --> 00:21:50.470
 So you can immediately see it, so this is a more lightweight approach, and you will see more advantages later of this approach, compared to the SFT methods. So, but, I think overall, you can regard these two approaches are kind of in parallel.
 
 118
-00:20:28.770 --> 00:20:47.339
+00:21:50.570 --> 00:22:09.139
 So, just to be specific, so when I refer to a genus system, right, so, usually, so in the context of revenue management, we will have, inputs of problem tags and data. Then, the agent, essentially, the Agent system will decompose the tags first.
 
 119
-00:20:47.340 --> 00:20:54.619
+00:22:09.140 --> 00:22:16.419
 Then, draft the model, and so… and also, so the model here means the mathematical model, and then
 
 120
-00:20:54.620 --> 00:20:59.030
+00:22:16.420 --> 00:22:20.830
 Also, with the solver code. And then,
 
 121
-00:20:59.780 --> 00:21:06.919
+00:22:21.580 --> 00:22:28.719
 And so you expect, right, so that the agent will be able to deploy the tools, and then run the solver and check the results.
 
 122
-00:21:07.100 --> 00:21:08.780
+00:22:28.900 --> 00:22:30.580
 So if it's,
 
 123
-00:21:08.810 --> 00:21:27.840
+00:22:30.610 --> 00:22:49.640
 a pass, right, so there's some, then there will be some verification, procedure. If there's a pass, then, we'll output, the agent will output the model and the solving code. Otherwise, there will be a revision, auto-revision procedure, using, the feedback, and mostly it is also auto-generated.
 
 124
-00:21:27.840 --> 00:21:44.089
+00:22:49.640 --> 00:23:05.889
 So if you look at this, right, so it looks like a magic, right? So, but, if we want such a system to work, at least we are faced with two major key challenges. The first is that, right, so, when we put the decomposition here, right, so how should we really decompose?
 
 125
-00:21:44.360 --> 00:21:50.910
+00:23:06.160 --> 00:23:12.710
 And then, when we say there's, like, an auto-revision, procedure, like, like, how
 
 126
-00:21:51.060 --> 00:21:55.270
+00:23:12.860 --> 00:23:17.070
 Should we actually, revise, right? So using the, using the feedback.
 
 127
-00:21:55.960 --> 00:22:11.299
+00:23:17.760 --> 00:23:33.099
 So, we will, motivate, our approach using the same misfender, example that you just see, introduced by Jinbiao. So, right, so the problem text description, is still the same, right? So.
 
 128
-00:22:11.300 --> 00:22:18.540
+00:23:33.100 --> 00:23:40.340
 We have the same cost parameters, settings, and the same, Past samples of the demand.
 
 129
-00:22:18.980 --> 00:22:26.510
+00:23:40.780 --> 00:23:48.310
 But now, right, so, really, the question is, like, what do we really believe, right, about CAIC?
 
 130
-00:22:26.740 --> 00:22:39.430
+00:23:48.540 --> 00:24:01.230
 I just want to re-emphasize, so we use this very toy example, but you can imagine, right, so this problem would hold in general for a realistic problem in real world, right? So…
 
 131
-00:22:39.740 --> 00:22:56.649
+00:24:01.540 --> 00:24:18.449
 because we, we, we look at these six past demands, right? So, like, different people, when you come to a different, a business company, right, so they might raise up, like, different, beliefs so that, this would actually result in, very different, data-driven models, backhand.
 
 132
-00:22:56.730 --> 00:23:01.379
+00:24:18.530 --> 00:24:23.179
 So that's why, so at least, I will highlight three approaches, that…
 
 133
-00:23:01.420 --> 00:23:17.159
+00:24:23.220 --> 00:24:38.959
 can be combined with the LM agents. The first one is the SAA approach. It's an acronym of Sample Average Approximation. Essentially, we will pretend, the data is still kind of,
 
 134
-00:23:17.250 --> 00:23:31.159
+00:24:39.050 --> 00:24:52.959
 approximation of the ground truth, so we just take, the, the samples as, the evidence of the, of the, of the ground truth. So, so we do a sample average approximation to, to…
 
 135
-00:23:31.160 --> 00:23:38.879
+00:24:52.960 --> 00:25:00.679
 formulate a data-driven model, but sometimes we might be not very, confident about what we have just seen, right?
 
 136
-00:23:38.880 --> 00:23:56.059
+00:25:00.680 --> 00:25:17.859
 what we see in the past might not perfectly, model what's… what's gonna happen in the… in the future, right? So then, we will have, using the robust validation approach, to hedge against this uncertainty, so that would involve, auto-RAM and robust OPT systems.
 
 137
-00:23:56.840 --> 00:24:08.260
+00:25:18.640 --> 00:25:30.060
 So, let's go one by one. So, so that's the first framework, and this paper currently is under revision of operations research, but the working version is also online.
 
 138
-00:24:08.380 --> 00:24:15.260
+00:25:30.180 --> 00:25:37.060
 So, to build a system, right, so, we start from a very simple observation, so…
 
 139
-00:24:15.340 --> 00:24:25.019
+00:25:37.140 --> 00:25:46.819
 Right, so Jinbiao already introduced ORM and the, LRM OPT, in the, in the first part, which is based on SFT, right? So if you look at the, the…
 
 140
-00:24:25.040 --> 00:24:36.820
+00:25:46.840 --> 00:25:58.620
 like, these systems, of course, they are also very powerful and efficient, but if you look at the requirement on the training data, right, so at least you need about, like, 30K number of samples.
 
 141
-00:24:37.040 --> 00:24:46.260
+00:25:58.840 --> 00:26:08.060
 So you can, make the SFT methods efficient, right? But in the lightweight system we build, right, so let's call… we call our system as Ling LMOPT,
 
 142
-00:24:46.260 --> 00:24:57.739
+00:26:08.060 --> 00:26:19.539
 And lean in short, but, this is different from the, the… I think now Lean become very famous, in the, pure math, right? So it's different, it's just another, acronym.
 
 143
-00:24:57.740 --> 00:25:02.390
+00:26:19.540 --> 00:26:24.190
 So we only require 96, samples, right? So,
 
 144
-00:25:02.430 --> 00:25:05.709
+00:26:24.230 --> 00:26:27.509
 It's a, it's a, it's a relatively small number.
 
 145
-00:25:05.760 --> 00:25:23.159
+00:26:27.560 --> 00:26:44.959
 But also, we point out, right, so we realized, in the early days for the fine-tuning methods, people are still, also focusing on a more small-scale, inputs of data. By small-scale, basically, I'm… I'm saying,
 
 146
-00:25:23.280 --> 00:25:37.210
+00:26:45.080 --> 00:26:59.010
 the number of variables and constraints are mostly single digits, like less than 10 variables, 10 constraints. So, we built a system so, so, to actually also support a more large-scale, version of inputs.
 
 147
-00:25:37.520 --> 00:25:52.009
+00:26:59.320 --> 00:27:13.809
 So in order to do that, so we, we created, two, data sets, so one data set is called RapData, so that's, mimicking the, the, the, the training data, which only includes 96 different data points.
 
 148
-00:25:52.010 --> 00:25:57.740
+00:27:13.810 --> 00:27:19.540
 And then we have a test set, so this is also, working and serving as a benchmark, which is called the…
 
 149
-00:25:57.740 --> 00:26:03.439
+00:27:19.540 --> 00:27:25.239
 large-scale OR, okay? So, a bit more, details of the dataset, right? So.
 
 150
-00:26:03.760 --> 00:26:12.919
+00:27:25.560 --> 00:27:34.719
 I think we, incorporate, like, different versions of, RMS, I'll…
 
 151
-00:26:12.920 --> 00:26:27.030
+00:27:34.720 --> 00:27:48.830
 We spend the retail optimization setting, assortment, and logistics, supply chain, healthcare, e-commerce, and transportation. So we have different problem types. It's quite spreading, evenly.
 
 152
-00:26:27.150 --> 00:26:35.790
+00:27:48.950 --> 00:27:57.590
 But I think, it's worth noticing, right, so when we say large scale, in this, setting,
 
 153
-00:26:35.800 --> 00:26:50.469
+00:27:57.600 --> 00:28:12.269
 it's not a, like, a really large scale in the industry, sense, but it's mostly, large, in terms of, the, the number of variables, you need to build the mathematical formulation model. So, when…
 
 154
-00:26:50.580 --> 00:27:08.190
+00:28:12.380 --> 00:28:29.990
 the… when the problem requires more than 100 variables, we say it is large, okay? So it's, like, just a precise… but you can see, right, half of the data in the, the samples in the data center are actually, more than… involving more than a hundred of variables. It's quite, quite large scale.
 
 155
-00:27:08.350 --> 00:27:20.329
+00:28:30.150 --> 00:28:42.129
 So the method's actually very simple. Like I said, yeah, so we started doing this in 24, right? So if you look at in 26, then it's not… not very exciting. But essentially.
 
 156
-00:27:20.330 --> 00:27:29.340
+00:28:42.130 --> 00:28:51.140
 This is like a sequential workflow, right, design, involving three agents, like, like, step by step, mimicking,
 
 157
-00:27:29.890 --> 00:27:42.770
+00:28:51.690 --> 00:29:04.570
 a human expert, also doing a same task, right? So the first step would be to classify the problem type, so this is why we call it a problem classification agent. In a rack tool,
 
 158
-00:27:42.970 --> 00:27:45.690
+00:29:04.770 --> 00:29:07.490
 retrieving, from RAF data.
 
 159
-00:27:45.850 --> 00:27:46.999
+00:29:07.650 --> 00:29:08.799
 And then this…
 
 160
-00:27:47.930 --> 00:27:56.239
+00:29:09.730 --> 00:29:18.039
 Right, the second agent is called the Field Shot Example Generation Agent. We also use the RAC tool to call the REC data.
 
 161
-00:27:56.350 --> 00:28:05.939
+00:29:18.150 --> 00:29:27.739
 And eventually, the final agent, the model generation agent, will combine all the outputs from the previous two agents and to generate the final result.
 
 162
-00:28:08.050 --> 00:28:21.489
+00:29:29.850 --> 00:29:43.289
 So, right, so you can think of, this approach is just a smart way, right? So if you want to think that way, right, so it's just a smart way to prompt LM to reason and emote, and also enable generalization.
 
 163
-00:28:24.410 --> 00:28:36.259
+00:29:46.210 --> 00:29:58.059
 So… but, right, a very simple, idea, a design, but, turns out to be quite powerful, right? So, if you look at, yeah, so this is, like, a really, oh,
 
 164
-00:28:36.520 --> 00:28:49.889
+00:29:58.320 --> 00:30:11.689
 Asian, research, right? So, both, experiments were run, on a GPT-4.1, model, and the open source GPT model, the 20B model, GBDOS,
 
 165
-00:28:50.160 --> 00:28:56.340
+00:30:11.960 --> 00:30:18.140
 You can see, it's already, even we're using the older versions, right, so,
 
 166
-00:28:56.460 --> 00:29:01.170
+00:30:18.260 --> 00:30:22.970
 But, plus this Agentic design, it's, it's already, having,
 
 167
-00:29:01.350 --> 00:29:20.190
+00:30:23.150 --> 00:30:41.990
 A strong performance. So, just to clarify, right, so in this chart, we are looking at the formulation accuracy, right? So, one, output from the agent will only be, deemed correct if it gets the complete mathematical formulation correct, right? So then the two approach.
 
 168
-00:29:20.390 --> 00:29:35.589
+00:30:42.190 --> 00:30:57.389
 from Ling, it's getting about 80% accuracy, but, you, comparing to some of the Frontier models at that time, right, so, for Gibboni 3 Pro and Gibby 5.2 models.
 
 169
-00:29:35.640 --> 00:29:47.830
+00:30:57.440 --> 00:31:09.630
 Right, so, actually the problem, right, so, like, the large-scale OR contains some challenging problems, so you will see, without the, the, the, the, Agentic, augmentation, the accuracy is pretty,
 
 170
-00:29:48.980 --> 00:29:58.370
+00:31:10.780 --> 00:31:20.170
 bad, right? So, if you look at, like, the GBT-R20B itself, without, the augmentation, right, so the accuracy is actually only, like, 25%.
 
 171
-00:29:58.570 --> 00:30:08.929
+00:31:20.370 --> 00:31:30.729
 But what's more amazing, right, so it's what we observe, right? So if we do not forget… so we do not look at the exact accuracy, so we do not require
 
 172
-00:30:09.120 --> 00:30:16.169
+00:31:30.920 --> 00:31:37.969
 like, the LM get every details of the model, right? We just look at the, the, like, a lazy,
 
 173
-00:30:16.900 --> 00:30:30.269
+00:31:38.700 --> 00:31:52.069
 answered, we only look at whether the model can output the optimal value, which is matching the optimal value of the ground truth. The network is even,
 
 174
-00:30:31.010 --> 00:30:50.339
+00:31:52.810 --> 00:32:12.139
 higher, right? So, so that, that shows us, right? So, even, I think, until today, people criticize, LMs, being, hallucinating, but sometimes there, there, there will be some good hallucinating. Even when they, are sometimes getting the models not exactly correct, they might be missing some of the constraints.
 
 175
-00:30:50.390 --> 00:30:58.890
+00:32:12.190 --> 00:32:20.690
 But still, eventually, they will be able to get the current objective value. So that's just a side discovery of our research.
 
 176
-00:30:59.200 --> 00:31:08.169
+00:32:21.000 --> 00:32:29.969
 We do have a short demo video. Imagine you have a business question, and a table with thousands of rows.
 
 177
-00:31:08.680 --> 00:31:13.230
+00:32:30.480 --> 00:32:35.030
 What if, moments later, you've got a model you can solve?
 
 178
-00:31:14.290 --> 00:31:15.499
+00:32:36.090 --> 00:32:37.299
 This is me.
 
 179
-00:31:15.600 --> 00:31:17.370
+00:32:37.400 --> 00:32:39.170
 LLMOPT.
 
 180
-00:31:18.730 --> 00:31:27.420
+00:32:40.530 --> 00:32:49.220
 Questions like this are everywhere. They decide how airlines sell seats, how stores stock their shelves, and how goods move.
 
 181
-00:31:28.050 --> 00:31:34.800
+00:32:49.850 --> 00:32:56.600
 Yet, writing a correct model still takes an expert, and real problems arrive with thousands of numbers.
 
 182
-00:31:35.680 --> 00:31:42.510
+00:32:57.480 --> 00:33:04.310
 Paste them all into a prompt, and the language model soon starts dropping values and inventing parameters.
 
 183
-00:31:43.370 --> 00:31:51.360
+00:33:05.170 --> 00:33:13.160
 D takes a different route, turning a problem description and its data straight into a large-scale optimization model.
 
 184
-00:31:52.840 --> 00:31:59.519
+00:33:14.640 --> 00:33:21.319
 It relies on a few Worked examples, a structured workflow, and data read on demand, with no fine-tuning.
 
 185
-00:32:00.500 --> 00:32:05.159
+00:33:22.300 --> 00:33:26.959
 Here's how it works. Inside, 3 agents share the work.
 
 186
-00:32:05.590 --> 00:32:12.599
+00:33:27.390 --> 00:33:34.399
 First, the classification agent compares the query with reference problems and needs its model type.
 
 187
-00:32:13.290 --> 00:32:22.090
+00:33:35.090 --> 00:33:43.890
 Next, the workflow agent turns the closest example into a step-by-step plan, tailored for known problem types, general for the rest.
 
 188
-00:32:22.960 --> 00:32:29.909
+00:33:44.760 --> 00:33:51.709
 Then, the model agent follows that plan, pulling only the values it needs, before writing the formulation and code.
 
 189
-00:32:30.660 --> 00:32:41.280
+00:33:52.460 --> 00:34:03.080
 Along the way, every step stays visible, so every result can be checked. Find it is simple. Open the project page, and the live demo run right in your browser.
 
 190
-00:32:43.340 --> 00:32:51.030
+00:34:05.140 --> 00:34:12.830
 Or, with one command, set up a local workbench with GPT OSS20B and Gurobi.
 
 191
-00:32:51.140 --> 00:32:58.090
+00:34:12.940 --> 00:34:19.890
 In the workbench, you add your API key and drop-in CSV files, or simply start with an example.
 
 192
-00:32:59.210 --> 00:33:08.349
+00:34:21.010 --> 00:34:30.149
 Let's see a revenue management problem first. Four Nike styles, each with its own price, demand, and stock, share 100 units of capacity.
 
 193
-00:33:08.970 --> 00:33:14.570
+00:34:30.770 --> 00:34:36.370
 Glean recognizes it as Network Revenue Management and hands it to the matching workflow.
 
 194
-00:33:15.580 --> 00:33:22.809
+00:34:37.380 --> 00:34:44.609
 That workflow writes the formulation, integer sales, bounded by demand and stock, under the shared capacity.
 
 195
-00:33:23.280 --> 00:33:29.300
+00:34:45.080 --> 00:34:51.100
 It then produces ready-to-run Globe Pi code and executes it right in the page.
 
 196
-00:33:29.800 --> 00:33:36.059
+00:34:51.600 --> 00:34:57.859
 The best plan earns $1,079,136.
 
 197
-00:33:36.990 --> 00:33:44.330
+00:34:58.790 --> 00:35:06.130
 Matt, let's follow up. Raise capacity to 120, and sell at least 20 airfootscape pairs.
 
 198
-00:33:45.340 --> 00:33:50.099
+00:35:07.140 --> 00:35:11.899
 Lean updates the model and solves it again, keeping both runs side by side.
 
 199
-00:33:53.400 --> 00:34:01.639
+00:35:15.200 --> 00:35:23.439
 Next comes a more realistic case, billed from Singapore Airlines data. Fares, weekly demand, and customer attraction values.
 
 200
-00:34:02.860 --> 00:34:12.730
+00:35:24.660 --> 00:35:34.530
 From these, Lean builds a sales-based linear program the way an expert would, with revenue, seed capacity, demand balance, and scale constraints.
 
 201
-00:34:13.899 --> 00:34:18.950
+00:35:35.699 --> 00:35:40.750
 Moments later, it solves the model and returns the revenue-maximizing sales plan.
 
 202
-00:34:19.670 --> 00:34:22.089
+00:35:41.470 --> 00:35:43.889
 Shall we look at some harder problems?
 
 203
-00:34:23.370 --> 00:34:31.019
+00:35:45.170 --> 00:35:52.819
 For example, from nearly 48,000 sales records, NEAT precisely picks out the only 3 products that qualify.
 
 204
-00:34:32.980 --> 00:34:39.679
+00:35:54.780 --> 00:36:01.479
 Faced with a two-stage production plan full of machine restrictions, and Rose, the question never mentions.
 
 205
-00:34:39.810 --> 00:34:43.930
+00:36:01.610 --> 00:36:05.730
 Lee sorts out every rule and finds the most profitable plan.
 
 206
-00:34:45.600 --> 00:34:53.950
+00:36:07.400 --> 00:36:15.750
 And for round-the-clock staffing, where 8-hour shifts run past midnight, Lean finds the smallest team that keeps every time slot covered.
 
 207
-00:34:55.480 --> 00:34:58.680
+00:36:17.280 --> 00:36:20.480
 For leave, none of them is a problem.
 
 208
-00:34:59.520 --> 00:35:06.099
+00:36:21.320 --> 00:36:27.899
 Lean also handles transportation, resource allocation, facility location, and assignment problems.
 
 209
-00:35:07.370 --> 00:35:19.299
+00:36:29.170 --> 00:36:41.099
 Alongside REAM, we also built large-scale OR, 101 large-scale problems in 7 classes, drawn from textbooks and real datasets such as Kaggle.
 
 210
-00:35:19.890 --> 00:35:25.980
+00:36:41.690 --> 00:36:47.780
 On this benchmark, Lean reaches 98.02%, with GBT 4.1.
 
 211
-00:35:26.110 --> 00:35:32.109
+00:36:47.910 --> 00:36:53.909
 and 92.08% with the open-source GPT OSS20V.
 
 212
-00:35:33.110 --> 00:35:40.180
+00:36:54.910 --> 00:37:01.980
 It also holds up on smaller benchmarks, such as NL for OUT and MEMO, and on the airline case.
 
 213
-00:35:41.000 --> 00:35:47.589
+00:37:02.800 --> 00:37:09.389
 And ablation studies confirm that every part has its own jaw, and none can be left out.
 
 214
-00:35:48.800 --> 00:35:56.840
+00:37:10.600 --> 00:37:18.640
 So, what sets Lean apart? Because it reads data on demand, it stays accurate even on very large tables.
 
 215
-00:35:57.330 --> 00:36:12.210
+00:37:19.130 --> 00:37:34.010
 It gets there without any fine-tuning, which keeps the whole framework lightweight. And when a new scenario or a custom industrial problem comes along, there's no retraining either. Just update the reference dataset, plug and play.
 
 216
-00:36:12.680 --> 00:36:18.589
+00:37:34.480 --> 00:37:40.389
 What it produces is standard, too, a clear formulation, plus code you can run anywhere.
 
 217
-00:36:18.980 --> 00:36:23.089
+00:37:40.780 --> 00:37:44.889
 And because it works with open models, it can run on your own machine.
 
 218
-00:36:24.250 --> 00:36:27.399
+00:37:46.050 --> 00:37:49.199
 Read the paper, explore the code, and…
 
 219
-00:36:27.920 --> 00:36:33.960
+00:37:49.720 --> 00:37:55.760
 Okay, yeah, sometimes I feel like, when I, when I teach, right, for several years, and, and the students…
 
 220
-00:36:33.960 --> 00:36:49.970
+00:37:55.760 --> 00:38:11.770
 probably, want to learn more from their AI tutor now, right? So… but yeah, that's why, I think, I think I let, yeah, we delegate, some of the job to, to, to, our, AI voices, to cover some of the content. Imagine you have a business project.
 
 221
-00:36:50.810 --> 00:36:52.540
+00:38:12.610 --> 00:38:14.340
 Alright, so,
 
 222
-00:36:53.580 --> 00:37:11.820
+00:38:15.380 --> 00:38:33.620
 Yeah, hopefully this gives you an idea of what's going on, right? So, but like I said, right, this is really the early parts of the development of Agentic methods, and, and, lean OPT was just one of the examples. So what we have seen from the
 
 223
-00:37:12.100 --> 00:37:16.770
+00:38:33.900 --> 00:38:38.570
 This development is really, we found LMs are few-shot learners.
 
 224
-00:37:16.880 --> 00:37:20.249
+00:38:38.680 --> 00:38:42.049
 You don't really need a lot of, training data.
 
 225
-00:37:20.420 --> 00:37:32.540
+00:38:42.220 --> 00:38:54.340
 and a lot of this post-training, techniques, so that they can already… Of course, this is also, related to the, to the, to the, to the crazy speed of development of the, of the,
 
 226
-00:37:32.610 --> 00:37:48.980
+00:38:54.410 --> 00:39:10.780
 built-in pre-trainability of the LMs, but it seems to be already pretty good, right? And specifically, right, as long as we can instruct the LLMs that there are some specific structure for each type of the
 
 227
-00:37:48.980 --> 00:38:00.059
+00:39:10.780 --> 00:39:21.859
 typical problems in revenue management and operations research, then basically, this LM ability to, to model, formulate can scale to very large problems.
 
 228
-00:38:01.540 --> 00:38:15.609
+00:39:23.340 --> 00:39:37.409
 But, like I mentioned, right, so, as long as the pre-trained ability is already building, right, so, probably we do not need a lot of additional training so that we can, using workflows to solve the problem.
 
 229
-00:38:15.990 --> 00:38:23.959
+00:39:37.790 --> 00:39:45.759
 But, like I mentioned, before, as also the previous question, right? So this is, this, this is not, like, done, right? So…
 
 230
-00:38:24.000 --> 00:38:43.490
+00:39:45.800 --> 00:40:05.290
 I think we are still making, right, if you look at that, we are still making some, pretty standard, but probably lazy assumptions on uncertainty, right? But as a human being, we live in this world, we never know, like, perfectly what's gonna happen, tomorrow. So we still, we still need to,
 
 231
-00:38:43.880 --> 00:38:54.230
+00:40:05.680 --> 00:40:16.030
 further develop, right? So, and, and I put one of the, more recent work, so this, this paper is just accepted by this year's URIPS.
 
 232
-00:38:54.230 --> 00:39:04.159
+00:40:16.030 --> 00:40:25.959
 And Jinbiao was the first author. So this is, on a automated reformation of robust validation, via memory-augmented LLMs.
 
 233
-00:39:04.740 --> 00:39:09.609
+00:40:26.540 --> 00:40:31.409
 So, what do we really mean by robust optimization? So, if you don't know, right, so,
 
 234
-00:39:09.810 --> 00:39:18.179
+00:40:31.610 --> 00:40:39.979
 Right, so we have already introduced, in, many RM applications, we have a problem and some data set, so we come up with the formulations.
 
 235
-00:39:18.340 --> 00:39:23.680
+00:40:40.140 --> 00:40:45.480
 And this formulation can be like this, okay? So…
 
 236
-00:39:24.990 --> 00:39:32.400
+00:40:46.790 --> 00:40:54.200
 This is called some robust model because, this is just a linear program, right? So we are minimizing some, linear
 
 237
-00:39:32.620 --> 00:39:40.060
+00:40:54.420 --> 00:41:01.860
 Objective, like C transpose X, subject to some, linear constraint, right?
 
 238
-00:39:40.300 --> 00:39:49.049
+00:41:02.100 --> 00:41:10.849
 But now we introduce this delta. Let me see if I have the mouse. Okay, so we have this delta vector, right?
 
 239
-00:39:50.110 --> 00:40:00.650
+00:41:11.910 --> 00:41:22.450
 Maybe that's… okay. I guess, yeah, people can see that, hopefully. So this delta is called some, known as some, perturbation, vector.
 
 240
-00:40:00.950 --> 00:40:06.460
+00:41:22.750 --> 00:41:28.260
 Which… which re-reflects, the… the…
 
 241
-00:40:06.570 --> 00:40:18.119
+00:41:28.370 --> 00:41:39.919
 Yeah, so, just, right, I'm referring to this, the other. So, reflecting, the uncertainty of the, the, the, the knowledge, right?
 
 242
-00:40:19.660 --> 00:40:38.320
+00:41:41.460 --> 00:42:00.120
 So, yeah, so essentially, if you think about the demand case in our example, right? So this means we do not really know what's gonna change in our demand distribution, right? So we can model this uncertainty using this perturbation vector, so we call it delta, right?
 
 243
-00:40:38.370 --> 00:40:40.079
+00:42:00.170 --> 00:42:01.879
 And if you look at,
 
 244
-00:40:40.520 --> 00:40:47.829
+00:42:02.320 --> 00:42:09.629
 the maximum here, right? So data should be subject to some U, which is the uncertainty set. We call it uncertainty status U.
 
 245
-00:40:48.570 --> 00:40:56.770
+00:42:10.370 --> 00:42:18.570
 Of course, we can make different assumptions. The U can be, really, based on our belief, right?
 
 246
-00:40:57.020 --> 00:41:11.780
+00:42:18.820 --> 00:42:33.580
 But, so this model, this is like a human comprehensible model, right? We can easily, see through what's going on here. But this model is not like a model that's directly tractable and computable by, computers.
 
 247
-00:41:12.010 --> 00:41:31.830
+00:42:33.810 --> 00:42:53.630
 So that's why normally, right, so this is called the reformulation procedure. So if you know some of the LP theory, right, so we need to take the duality here, so that, supposing, for example, this U is a polyhedron, right, it's a linear polytole, then we take the duality, so we will…
 
 248
-00:41:32.120 --> 00:41:50.700
+00:42:53.920 --> 00:43:12.500
 because, right, so if this formulation, like U, right, the finality of U can be infinite. So this can be an infinite LP, but after taking the dual, this problem easily becomes, with a certain mild conditions on U, this problem will just become a finite-dimensional LP, right? So this becomes.
 
 249
-00:41:51.330 --> 00:41:56.609
+00:43:13.130 --> 00:43:18.409
 Trackable and computable and easily operatable by computers.
 
 250
-00:41:56.740 --> 00:41:59.150
+00:43:18.540 --> 00:43:20.950
 The only thing is that, right, so,
 
 251
-00:41:59.380 --> 00:42:05.330
+00:43:21.180 --> 00:43:27.130
 I remember many years ago, when I was a student, I learned this, right? So I can do that, but it's just very tedious.
 
 252
-00:42:05.550 --> 00:42:13.650
+00:43:27.350 --> 00:43:35.450
 Right? Especially when you have a certain scale of dimensions in this formulation, then
 
 253
-00:42:14.390 --> 00:42:32.720
+00:43:36.190 --> 00:43:54.520
 as long as, right, you need to be very careful in this duality exercise, like, you need to match off the coefficient of this matrix A and versus the coefficients here, right? So if you get one item wrong, then the whole, formulation will collapse, right? So…
 
 254
-00:42:32.740 --> 00:42:39.829
+00:43:54.540 --> 00:44:01.629
 So, of course, naturally, we want to study whether we can automate this process with high reliability.
 
 255
-00:42:40.850 --> 00:42:46.890
+00:44:02.650 --> 00:44:08.690
 So hopefully, this, this becomes a meaningful, motivation, right? So,
 
 256
-00:42:48.070 --> 00:42:58.230
+00:44:09.870 --> 00:44:20.030
 So, like I mentioned, the bottleneck would be, LM can automate already the formulation, but RO reformulation still relies heavily on human experts in history.
 
 257
-00:42:58.480 --> 00:43:11.480
+00:44:20.280 --> 00:44:33.280
 So that's why, we, introduced, the, the memory, approach, which is motivated further by, some of the recent developments. So we listed three, reference papers.
 
 258
-00:43:11.510 --> 00:43:20.470
+00:44:33.310 --> 00:44:42.270
 including, one paper, from last year's Europs, and it's actually an oral paper, and plus.
 
 259
-00:43:20.570 --> 00:43:30.979
+00:44:42.370 --> 00:44:52.779
 two accepted papers, at this year's AIClear. So you can see, you can read from the title, right? So these are some general developments for, memory-based,
 
 260
-00:43:31.350 --> 00:43:36.090
+00:44:53.150 --> 00:44:57.890
 LMs, right, and with the self-improving abilities.
 
 261
-00:43:36.950 --> 00:43:54.960
+00:44:58.750 --> 00:45:16.760
 But we… when we look into these papers, right, the natural question is whether we can… why not we just directly use them? So existing methods would add entries, but still, we… we found they lack a way to revise or verify the quality of the improvements.
 
 262
-00:43:56.960 --> 00:44:04.139
+00:45:18.760 --> 00:45:25.939
 So more specifically, right, so, like I introduced, so there are two ways to see how,
 
 263
-00:44:04.690 --> 00:44:21.189
+00:45:26.490 --> 00:45:42.989
 our work stands. So, the first is that we are, we are trying to move from the formulation, the planned formulation task, to some more complicated reformulation. So if you think about that, right, so in, these RM applications.
 
 264
-00:44:21.780 --> 00:44:41.079
+00:45:43.580 --> 00:46:02.879
 So, robust affiliation is just one type of application of reformulation. So if you, happen to also work with, for example, dissolvers, you know, like, in the MIP community, right, so there are also a lot of, complicated but very important reformulation problems.
 
 265
-00:44:41.110 --> 00:44:47.180
+00:46:02.910 --> 00:46:08.980
 Like, Like, fighting the sharpest bender's cut, and…
 
 266
-00:44:47.340 --> 00:45:03.130
+00:46:09.140 --> 00:46:24.930
 many, type of formulations for your original MIF formulations, and so on and so forth. And of course, like I mentioned, so this work also stands in the, in the tuning-free reasoning literature, where
 
 267
-00:45:03.420 --> 00:45:11.910
+00:46:25.220 --> 00:46:33.710
 we, focus on the cross-instense contents adaptation, right? And there are, mostly,
 
 268
-00:45:12.080 --> 00:45:19.660
+00:46:33.880 --> 00:46:41.460
 two streams. One is the prompt of addition approach, plus the memory augmentation approach, right?
 
 269
-00:45:19.850 --> 00:45:33.240
+00:46:41.650 --> 00:46:55.040
 And, and, we give, some examples as well. So, one, notable, paper is the GEPA paper, right? So this is, this year's, iClure's oral paper.
 
 270
-00:45:33.850 --> 00:45:39.589
+00:46:55.650 --> 00:47:01.389
 which introduced a reflective prompt evolution, right? So, if you think about that, so when you…
 
 271
-00:45:39.740 --> 00:45:57.450
+00:47:01.540 --> 00:47:19.250
 construct your agents to be reflective. This, this automatically means, it has some ability of memory and further improve itself. And, they actually show, right, so this, this very simple approach can already beat the
 
 272
-00:45:57.820 --> 00:46:08.880
+00:47:19.620 --> 00:47:30.680
 a reinforcement learning approach, right? So, because for some period, especially after DeepSeq R1, right, so break, broke out, at least for some of the community,
 
 273
-00:46:08.950 --> 00:46:21.609
+00:47:30.750 --> 00:47:43.409
 they start to believe, right? So maybe REO would be the best method overall for post-training, but I think, this is still, under development, right? So we, we also resigned here.
 
 274
-00:46:22.090 --> 00:46:37.679
+00:47:43.890 --> 00:47:59.479
 So that's why, we started to develop further in this, area. So, I think the contribution also in, are, two streams. So, first we have, we also craft a new, benchmark,
 
 275
-00:46:37.720 --> 00:46:45.569
+00:47:59.520 --> 00:48:07.369
 Because there's… there seems to be no other RO benchmark, before this, this work, for evaluation and training.
 
 276
-00:46:45.840 --> 00:46:49.169
+00:48:07.640 --> 00:48:10.969
 And then, our,
 
 277
-00:46:49.720 --> 00:47:05.109
+00:48:11.520 --> 00:48:26.909
 Workflow, we named them as AutoRAM, which is the short name for Automated Reformation with Experience Memory, which is a tuning-free framework that builds a textual memory of reusable reformulation knowledge without expert instruction.
 
 278
-00:47:05.220 --> 00:47:20.109
+00:48:27.020 --> 00:48:41.909
 So, there were… there are actually four key components of this, system, which, we will… so I will give a bit more detail, so that here, right, so if you look at that, there are two groups of these components. The first group is…
 
 279
-00:47:20.300 --> 00:47:25.689
+00:48:42.100 --> 00:48:47.489
 About the experience memory, right? So we have, we have this union-level experiences,
 
 280
-00:47:25.920 --> 00:47:37.739
+00:48:47.720 --> 00:48:59.539
 building, and also a structure memory operators. This would enable, the agent to do fine-grained edits. And then we have a do, check, commit, and a validation-based acceptance.
 
 281
-00:47:38.060 --> 00:47:42.399
+00:48:59.860 --> 00:49:04.199
 Design, that helps the agent to verify the quality of memory updates.
 
 282
-00:47:42.870 --> 00:47:47.529
+00:49:04.670 --> 00:49:09.329
 So… So if, like, once again, right, so if you do not,
 
 283
-00:47:48.330 --> 00:47:54.219
+00:49:10.130 --> 00:49:16.019
 know specifically what RO means, right? So these are some basic examples, right? So,
 
 284
-00:47:54.890 --> 00:48:03.289
+00:49:16.690 --> 00:49:25.089
 So in this work, we are focused on linear programs, so you're always trying to minimize some linear objectives, subject to some linear constraints.
 
 285
-00:48:03.650 --> 00:48:17.169
+00:49:25.450 --> 00:49:38.969
 So here, we give examples of three commonly, classic, uncertainty sets, which is box, budget, and polyhedral. Right, so box really means, some of the uncertainties are, are constrained in, in, in, in
 
 286
-00:48:17.330 --> 00:48:23.940
+00:49:39.130 --> 00:49:45.740
 some intervals, right? So… And then budget means that, you have a group of, constraints.
 
 287
-00:48:24.260 --> 00:48:37.880
+00:49:46.060 --> 00:49:59.680
 Right, so you're not treating, like, constraints completely independently, but you want to constrain a bunch of constraints together so that the variation in these of the constraints are
 
 288
-00:48:37.880 --> 00:48:44.530
+00:49:59.680 --> 00:50:06.330
 like, the summation of the variation are bounded by some total, budget, right? That's why it's called a budget as an T.
 
 289
-00:48:44.820 --> 00:48:48.309
+00:50:06.620 --> 00:50:10.109
 So, just,
 
 290
-00:48:49.390 --> 00:49:08.859
+00:50:11.190 --> 00:50:30.659
 one sign-up, right? So, for example, if you believe your, your, your past data is some CRT, right, so it's behaving like a Gaussian distribution, so this Gaussian belief can be, directly modeled using, this budget constraint, right? So, because Gaussian, the, the, the CRT, central limit theory basically says when you
 
 291
-00:49:08.860 --> 00:49:18.299
+00:50:30.660 --> 00:50:40.099
 have more and more, number of samples, right? So, the… your total variation, will… just looks like Gaussian, right? So you have a… you have a…
 
 292
-00:49:18.310 --> 00:49:24.619
+00:50:40.110 --> 00:50:46.419
 pretty numeric law, you can, you can compute this gamma i, depending on the number of samples you observe.
 
 293
-00:49:24.830 --> 00:49:32.019
+00:50:46.630 --> 00:50:53.819
 And finally, right, so, in general, right, so you can think of, the uncertainty are bounded by some polyhedron, okay?
 
 294
-00:49:32.550 --> 00:49:52.080
+00:50:54.350 --> 00:51:13.880
 Right, so concretely, so let's go back to our new vendor example. Right, so previously, when we see the past six observations, right, you can just treat them as a true and genuine reflection of the ground truth of your distribution.
 
 295
-00:49:52.210 --> 00:49:58.770
+00:51:14.010 --> 00:51:20.570
 But now, let's say we want to be a bit more conservative, right? So these are some human inputs.
 
 296
-00:49:58.990 --> 00:50:10.420
+00:51:20.790 --> 00:51:32.220
 which we believe that the past information only tells us about the range of the uncertainty, right? Because the lowest observable past
 
 297
-00:50:10.440 --> 00:50:20.319
+00:51:32.240 --> 00:51:42.119
 Demand is 38, and the biggest one is 72, let's say. Okay, so this is only… tells about, right, so the demand will vary within this interval.
 
 298
-00:50:20.380 --> 00:50:23.140
+00:51:42.180 --> 00:51:44.940
 Okay, so let's say this becomes our new belief.
 
 299
-00:50:23.530 --> 00:50:38.489
+00:51:45.330 --> 00:52:00.289
 Of course, this will reflect into our modeling of the problem, right? Instead of taking the average of the cost, now we are using a minimax, right? So, because X, again, is the stock level, this is the decision we want to set.
 
 300
-00:50:38.610 --> 00:50:46.299
+00:52:00.410 --> 00:52:08.099
 But now we have this maximum of cosai, which is constrained on the interval from 38 to 72.
 
 301
-00:50:46.800 --> 00:50:49.380
+00:52:08.600 --> 00:52:11.180
 Right? So, graphically, this becomes…
 
 302
-00:50:49.640 --> 00:51:02.680
+00:52:11.440 --> 00:52:24.480
 an orange line, right? So the blue line is what we are doing, so far, using the, other, systems, RM systems. But now we want to, right, so you do this worst-case, analysis.
 
 303
-00:51:03.230 --> 00:51:14.329
+00:52:25.030 --> 00:52:36.129
 So, of course, so if you have… so if we have this minimax formulation, right, it's equivalent from this, epigraph formulation,
 
 304
-00:51:14.970 --> 00:51:30.990
+00:52:36.770 --> 00:52:52.790
 But once again, right, so you see, even in this simple, very simple example, because Casai is, like, can be anything from this interval, right? This is still, like, an infinite LP, infinite dimensional LP. So this is not directly solvable, right? So the correct approach is that
 
 305
-00:51:31.050 --> 00:51:36.989
+00:52:52.850 --> 00:52:58.789
 You further, reformulate. You take the do of this formulation, and you got a finite dimension LP.
 
 306
-00:51:37.400 --> 00:51:46.810
+00:52:59.200 --> 00:53:08.610
 And then, as you can see, so this is the cost, right, of this new robust use vendor model.
 
 307
-00:51:47.130 --> 00:51:51.279
+00:53:08.930 --> 00:53:13.079
 Depending on the stock level, on the x-axis.
 
 308
-00:51:51.430 --> 00:51:55.419
+00:53:13.230 --> 00:53:17.219
 So you see, right, so for each of the stock levels, now…
 
 309
-00:51:56.150 --> 00:52:00.429
+00:53:17.950 --> 00:53:22.229
 LM would adjust, right, so the prediction of the cost.
 
 310
-00:52:00.630 --> 00:52:08.200
+00:53:22.430 --> 00:53:30.000
 Because now we are more conservative, right? So the cost becomes higher, right, than the SAA, right, the sample average approach.
 
 311
-00:52:08.960 --> 00:52:20.229
+00:53:30.760 --> 00:53:42.029
 So if you remember, so previously, the SAA optimal stock should be, 60, right? So you can also visually see here. But if you are more conservative, right, so the…
 
 312
-00:52:20.230 --> 00:52:32.810
+00:53:42.030 --> 00:53:54.610
 LM would also recommend a more conservative recommendation. The optimal base stop becomes rising from 60 to 63.5. You need to order more, like 3.5 more units.
 
 313
-00:52:32.990 --> 00:52:38.289
+00:53:54.790 --> 00:54:00.089
 And also with a slightly higher predicted cost, from 29 to 51.
 
 314
-00:52:38.950 --> 00:52:47.860
+00:54:00.750 --> 00:54:09.660
 Okay, so this is how, actually, human… so our belief would also change the recommendations of the agent system, right?
 
 315
-00:52:48.630 --> 00:53:01.219
+00:54:10.430 --> 00:54:23.019
 So, of course, like I mentioned, so in order to generalize this idea, right, so we need to also build a tricky dataset. So, I think the details don't matter too much, but essentially, we create
 
 316
-00:53:01.330 --> 00:53:04.790
+00:54:23.130 --> 00:54:26.590
 This, benchmark data,
 
 317
-00:53:05.130 --> 00:53:19.439
+00:54:26.930 --> 00:54:41.239
 using a synthetic approach, okay? Then, then this comes to our, also RAM system, right? So, I think if you still remember what's going on in the lean LM OPT, right? So…
 
 318
-00:53:20.500 --> 00:53:28.879
+00:54:42.300 --> 00:54:50.679
 It's basically, like a, like a… I think a slightly smaller, version, right? Because this…
 
 319
-00:53:29.000 --> 00:53:44.430
+00:54:50.800 --> 00:55:06.230
 part really still looks like me, right? So we have a problem sequential, and we have a problem data we throw in from reformulator, and then we do some formulation checks, and then we call the tool, right? So this is solver, and then we have the result.
 
 320
-00:53:45.740 --> 00:53:52.749
+00:55:07.540 --> 00:55:14.549
 But now, we are upgrading our previous workflow from a open-loop workflow to a close-loop workflow, right?
 
 321
-00:53:52.960 --> 00:54:00.669
+00:55:14.760 --> 00:55:22.469
 Because now we are adding this reflector, right? So, when the LM itself, it, generates some results.
 
 322
-00:54:00.800 --> 00:54:07.840
+00:55:22.600 --> 00:55:29.640
 Everywhere… looking to the reflector so that, whether I'm doing well or…
 
 323
-00:54:08.770 --> 00:54:10.630
+00:55:30.570 --> 00:55:32.430
 Right? For each of the instances.
 
 324
-00:54:11.100 --> 00:54:18.080
+00:55:32.900 --> 00:55:39.880
 So, of course, if you are doing well, right, then we have this SMO, so it's a structure memory update.
 
 325
-00:54:18.520 --> 00:54:24.730
+00:55:40.320 --> 00:55:46.530
 So it's an operator for the RAM system, alright, so the memory module.
 
 326
-00:54:25.190 --> 00:54:35.599
+00:55:46.990 --> 00:55:57.399
 So if you're doing well, maybe you want to add some positive experience, because if you look at the URLE inside the memory, so the memory module just contains a bunch of URLE
 
 327
-00:54:36.240 --> 00:54:43.030
+00:55:58.040 --> 00:56:04.830
 which is the unit-level experience, right? And specifically, right, so, for each of the ARE,
 
 328
-00:54:43.240 --> 00:54:47.200
+00:56:05.040 --> 00:56:09.000
 It boils down to, for a particular, like.
 
 329
-00:54:48.050 --> 00:54:53.869
+00:56:09.850 --> 00:56:15.669
 Objective or constraint? Like, what… what are the noting points, right?
 
 330
-00:54:54.600 --> 00:55:00.629
+00:56:16.400 --> 00:56:22.429
 But of course, the memory is not always reliable, right? So, in SMO module,
 
 331
-00:55:01.020 --> 00:55:05.150
+00:56:22.820 --> 00:56:26.950
 The agent can also delete or update the experience.
 
 332
-00:55:05.410 --> 00:55:06.910
+00:56:27.210 --> 00:56:28.710
 Right? Because maybe…
 
 333
-00:55:06.920 --> 00:55:20.360
+00:56:28.720 --> 00:56:42.160
 When you only solve 5 problems, you are pretty okay with what you learned, from solving these 5 problems. But when you solve 50 problems, you have seen more problems.
 
 334
-00:55:20.360 --> 00:55:28.140
+00:56:42.160 --> 00:56:49.940
 then, when… and then you further reflect back the five problems. You might have some new,
 
 335
-00:55:28.350 --> 00:55:38.570
+00:56:50.150 --> 00:57:00.370
 understanding, right? So maybe some of the previous, experience with the fire problems doesn't really hold anymore, right? So you can still update or delete some of the previous experience.
 
 336
-00:55:38.960 --> 00:55:41.599
+00:57:00.760 --> 00:57:03.399
 But of course, right, so you might,
 
 337
-00:55:42.160 --> 00:55:46.829
+00:57:03.960 --> 00:57:08.629
 Realize, when we want to do such a system, right, so it's actually…
 
 338
-00:55:47.240 --> 00:56:07.210
+00:57:09.040 --> 00:57:29.010
 It could be more flexible, smarter, but it could also make… it's also… it could also be more error-prone. That's why we also need the VBA and DCC part, where we need to have some validation, part to reduce the variance, of the…
 
 339
-00:56:07.520 --> 00:56:17.750
+00:57:29.320 --> 00:57:39.550
 behavior, in the reflection, okay? So, the WVI and DCC, it's, you can, regard as,
 
 340
-00:56:17.750 --> 00:56:34.690
+00:57:39.550 --> 00:57:56.490
 formulation checks and validation. So the validation would also involve some external, data, okay? But that's, similar to the REF data part, design in the link LMOPT, so that, we can, kind of stabilize the, the, the reflection process.
 
 341
-00:56:34.710 --> 00:56:43.020
+00:57:56.510 --> 00:58:04.820
 Okay, so, I guess I go pretty fast, but this is really what's happening for AutoRAM in the workflow design.
 
 342
-00:56:44.580 --> 00:56:46.340
+00:58:06.380 --> 00:58:08.140
 Right, so this is really just,
 
 343
-00:56:47.160 --> 00:57:00.250
+00:58:08.960 --> 00:58:22.050
 a recap, right? So, to start the RAM system, right? So, the offline adoption actually involves these four key components, which is the ULE, SMO, DCC, and VBA. Okay, so I will just not repeat,
 
 344
-00:57:00.410 --> 00:57:05.900
+00:58:22.210 --> 00:58:27.700
 just, just, you can, you can read, just as a recap, okay?
 
 345
-00:57:08.760 --> 00:57:18.930
+00:58:30.560 --> 00:58:40.730
 So some of the experiments, right, results. So here we are, mostly comparing to the, general, agent, memory agent designs.
 
 346
-00:57:19.240 --> 00:57:34.230
+00:58:41.040 --> 00:58:56.030
 So, we split the experiment's results into three categories, including random, hard, and large problems. So, you can imagine this is representing three pieces of the datasets that we are testing against.
 
 347
-00:57:34.470 --> 00:57:40.039
+00:58:56.270 --> 00:59:01.839
 So the first line includes the base LRM performance.
 
 348
-00:57:40.240 --> 00:57:42.990
+00:59:02.040 --> 00:59:04.790
 I believe this is, depending on the, the…
 
 349
-00:57:43.610 --> 00:57:48.669
+00:59:05.410 --> 00:59:10.469
 We are using, the digital district models here. So,
 
 350
-00:57:49.280 --> 00:57:58.020
+00:59:11.080 --> 00:59:19.820
 So of course, we… yeah, I don't want to go, like, line by line, but essentially, you can… you can see, right? So.
 
 351
-00:57:58.220 --> 00:58:11.519
+00:59:20.020 --> 00:59:33.319
 Autorem has, quite, stably the highest accuracy, among all the, three categories, but also, right, so if you look at the output tokens, right, so I think that's really, probably an,
 
 352
-00:58:11.950 --> 00:58:18.730
+00:59:33.750 --> 00:59:40.530
 another, real improvement or, advantage, ORM actually, use also,
 
 353
-00:58:19.040 --> 00:58:32.219
+00:59:40.840 --> 00:59:54.019
 not, maybe not every time least, but, relatively, small amount of, tokens. So that actually means, right? So, when you compare AutoRAM, to a generic, general, agent,
 
 354
-00:58:32.330 --> 00:58:44.550
+00:59:54.130 --> 01:00:06.350
 LLM, I mean, the general memory LLMs, base LMs, we will use less tokens, which means that the memory, procedure is more efficient, okay?
 
 355
-00:58:48.390 --> 00:58:52.449
+01:00:10.190 --> 01:00:14.249
 Of course, some ablation study, right? So,
 
 356
-00:58:52.810 --> 00:58:58.179
+01:00:14.610 --> 01:00:19.979
 And also comparing to, some of the other,
 
 357
-00:58:58.310 --> 00:59:00.649
+01:00:20.110 --> 01:00:22.449
 parallel design. So, for example, we also have a
 
 358
-00:59:00.770 --> 00:59:09.430
+01:00:22.570 --> 01:00:31.230
 lean LMOPT here. You can see, right, so, in this new application, with reformulation tasks.
 
 359
-00:59:09.690 --> 00:59:15.329
+01:00:31.490 --> 01:00:37.129
 They are doing relatively well, but, not, like, perfect, right? So…
 
 360
-00:59:16.420 --> 00:59:20.710
+01:00:38.220 --> 01:00:42.510
 So, let's, also,
 
 361
-00:59:21.140 --> 00:59:23.530
+01:00:42.940 --> 01:00:45.330
 discuss some takeaways here, right? So…
 
 362
-00:59:23.640 --> 00:59:42.679
+01:00:45.440 --> 01:01:04.479
 I think, what we observed is that, besides Craig doing the first benchmark, we, we, we really figured, we really discovered that, using, also a simple design, experienced memory would help RMS to reformulate, some more complicated, RM problems more effectively.
 
 363
-00:59:43.400 --> 00:59:44.960
+01:01:05.200 --> 01:01:06.760
 And,
 
 364
-00:59:45.580 --> 01:00:02.889
+01:01:07.380 --> 01:01:24.689
 So I don't, I don't have time to, to expand on this, but, we also observed, that offline adaptation, that, the memory quality actually matters more than number of entries, right? So, I believe, eventually, for the, our bench.
 
 365
-01:00:03.000 --> 01:00:17.370
+01:01:24.800 --> 01:01:39.170
 We only need, on average, 8, right, entries of the memory. So if you think about that, so we only need, 8, URE, units, in the memory module, which is already sufficient for, the, the agent to.
 
 366
-01:00:17.540 --> 01:00:31.129
+01:01:39.340 --> 01:01:52.929
 could behave, quite reliable, right? But of course, like I said, this is, like, I believe, I regard this is still some, early and preliminary work. So, we do not really,
 
 367
-01:00:31.840 --> 01:00:39.870
+01:01:53.640 --> 01:02:01.670
 have a strong supervision, incorporated. And also, if you look at that, right, so of course we can, do,
 
 368
-01:00:40.320 --> 01:00:44.650
+01:02:02.120 --> 01:02:06.450
 We can, we can try to expand the system to do, more broadly,
 
 369
-01:00:44.790 --> 01:00:54.800
+01:02:06.590 --> 01:02:16.600
 other RO and, reformulation problems, and especially this is what, I think when we submitted this paper, many of the reviewers, were also asking.
 
 370
-01:00:55.620 --> 01:00:57.019
+01:02:17.420 --> 01:02:18.819
 So,
 
 371
-01:00:57.700 --> 01:01:11.290
+01:02:19.500 --> 01:02:33.090
 I think I would just go ahead, so I think I would just roughly talk about, I think this is just really the most recent system we now have, along the slide, which is a human-AI collaborative modeling system.
 
 372
-01:01:11.470 --> 01:01:24.230
+01:02:33.270 --> 01:02:46.030
 for not only our, but also, DRO, so which is, a distributionally robust software engineer, where you can actually, incorporate, even more human beliefs into the modeling and operations.
 
 373
-01:01:24.910 --> 01:01:32.639
+01:02:46.710 --> 01:02:54.439
 So if you look at that, right, so, it's a further evolution and upgrade of the previous, system.
 
 374
-01:01:32.760 --> 01:01:50.390
+01:02:54.560 --> 01:03:12.190
 Where we, explicitly, involve, the interactive workflow, right? So we put, human explicitly in the design, where human can interact at three stages. One is before reformulation, right? We ask.
 
 375
-01:01:50.480 --> 01:01:54.199
+01:03:12.280 --> 01:03:15.999
 A human to clarify inputs and choose the certainty assumptions.
 
 376
-01:01:54.490 --> 01:01:59.859
+01:03:16.290 --> 01:03:21.659
 We also ask, interactive inputs, during rough formulation.
 
 377
-01:01:59.980 --> 01:02:07.429
+01:03:21.780 --> 01:03:29.229
 Where a human can review, check results, and revise equation. And finally, after solving, right, so we also ask.
 
 378
-01:02:07.580 --> 01:02:16.070
+01:03:29.380 --> 01:03:37.870
 Human to, update data, fix some of the decisions, or even resolve, okay, request.
 
 379
-01:02:18.210 --> 01:02:31.230
+01:03:40.010 --> 01:03:53.030
 So, we will inherit the memory design from the previous work, but we will also add in another key component, which is called the pointwise check, so I will explain more.
 
 380
-01:02:31.290 --> 01:02:39.409
+01:03:53.090 --> 01:04:01.209
 You can regard this design such, that we can ensure the LLM to provide more reliable reformulation outcome.
 
 381
-01:02:41.550 --> 01:03:01.220
+01:04:03.350 --> 01:04:23.020
 So a little bit, a recap of the literature, right? So we, of course, we are not the first one to do, human AI interaction. I think this dates back to Optimus 0.3, version. So I think their first version, was, accepted at ICML24, and then this version will,
 
 382
-01:03:01.390 --> 01:03:16.069
+01:04:23.190 --> 01:04:37.869
 is still under revision at Management Science, and I believe this is, like, one of the earliest work that's explicitly discussing how to use human-AI interaction in automated formulation. But of course, they do not study,
 
 383
-01:03:16.170 --> 01:03:23.839
+01:04:37.970 --> 01:04:45.639
 memory customization, and they also do not perform a reformulation, like a pointwise reformulation check.
 
 384
-01:03:24.460 --> 01:03:34.029
+01:04:46.260 --> 01:04:55.829
 And you can see, right, so many of the papers, including OptiGuide, which is a MSR paper, and some of the other parallel papers.
 
 385
-01:03:34.250 --> 01:03:42.090
+01:04:56.050 --> 01:05:03.890
 They also talk about some of the reformulation checks. But, we comment that, these, when…
 
 386
-01:03:42.090 --> 01:04:01.329
+01:05:03.890 --> 01:05:23.129
 Some of the early, papers they study, they are not, like, a pointwise check, which means, essentially, right, so it's, it's, it's, it's really just about execution. So, by execution, I mean, right, so when ILM outputs a solution, a screwy code, right, so whether this code will run.
 
 387
-01:04:02.090 --> 01:04:04.339
+01:05:23.890 --> 01:05:26.139
 We're executed without error, right?
 
 388
-01:04:04.530 --> 01:04:09.530
+01:05:26.330 --> 01:05:31.330
 As long as you can execute, right, so typically,
 
 389
-01:04:09.920 --> 01:04:18.330
+01:05:31.720 --> 01:05:40.130
 it's, it's fine, right? So it's fine for the, for the, for these, other designs, but for us, right, so we are not, just…
 
 390
-01:04:18.670 --> 01:04:26.270
+01:05:40.470 --> 01:05:48.070
 talking about execution, right? So we want a more rigorous and, Comprehensive check.
 
 391
-01:04:26.660 --> 01:04:32.499
+01:05:48.460 --> 01:05:54.299
 Okay, so, we'll give you an example. So, so this is,
 
 392
-01:04:33.400 --> 01:04:51.809
+01:05:55.200 --> 01:06:13.609
 like, also a classic RM problem, which is a portfolio of foundation problem, right? So, I think, right, probably for some of the people, this problem should be, more uncertain than the new standard problem, right? Because it's really about, how to build up your own portfolio,
 
 393
-01:04:53.410 --> 01:04:59.259
+01:06:15.210 --> 01:06:21.059
 And, of course, this is another simple example, so we only consider two assets, right?
 
 394
-01:04:59.560 --> 01:05:11.369
+01:06:21.360 --> 01:06:33.169
 just, taking this as a joke, right? So you can just think, X1 and X2 are the proportion of your two assets you want to put in your portfolio, right? Maybe NVIDIA and the AMD stocks, right?
 
 395
-01:05:11.480 --> 01:05:27.880
+01:06:33.280 --> 01:06:49.680
 like, how would you want to distribute, right? Suppose you have, like, $100K, right? So, how to distribute, right? What's the percentage of the $100K for NVIDIA and, and, and, the rest for AMD, right?
 
 396
-01:05:28.430 --> 01:05:36.169
+01:06:50.230 --> 01:06:57.969
 Of course, right? Now I think people will buy more. This is uncertain, right? Because C essentially models,
 
 397
-01:05:36.640 --> 01:05:42.159
+01:06:58.440 --> 01:07:03.959
 like, the expected return, right? So you believe when you put in your money.
 
 398
-01:05:42.430 --> 01:05:48.849
+01:07:04.230 --> 01:07:10.649
 Yeah, so I think, right, so this is really happening, recently, right, so you know, some,
 
 399
-01:05:49.630 --> 01:05:59.600
+01:07:11.430 --> 01:07:21.400
 unforeseen, events were actually, perturbed, right? So there is a perturbation, right? So, can perturb the expected return, like, like, heavily.
 
 400
-01:05:59.940 --> 01:06:08.889
+01:07:21.740 --> 01:07:30.689
 Well, of course, this is just a simple example, right? You don't want to do that in practice to allocate the money, but suppose this is some,
 
 401
-01:06:09.000 --> 01:06:14.919
+01:07:30.800 --> 01:07:36.719
 Some, some models you're building, so, so you're, you are, you are, you are, you are, you're optimizing your portfolio.
 
 402
-01:06:15.090 --> 01:06:18.069
+01:07:36.890 --> 01:07:39.869
 Then, then,
 
 403
-01:06:18.210 --> 01:06:33.410
+01:07:40.010 --> 01:07:55.210
 you can take this very classical objective, which is, a mean variance risk, right? Because delta Q inverse delta really means, your expected return in expectation plus some of the variance, of your,
 
 404
-01:06:33.760 --> 01:06:41.429
+01:07:55.560 --> 01:08:03.229
 perturbation. And like I mentioned, right, so, of course, this formulation is not directly solvable, so, the typical,
 
 405
-01:06:41.760 --> 01:06:51.980
+01:08:03.560 --> 01:08:13.780
 approach is that you need to take the dual, you get the reformulation of this original model, so this becomes tractable, and this also corresponds to,
 
 406
-01:06:52.090 --> 01:06:57.310
+01:08:13.890 --> 01:08:19.110
 solver code, right? So we can, use a tool to, to, to solve.
 
 407
-01:06:57.890 --> 01:07:07.589
+01:08:19.690 --> 01:08:29.389
 I think this is just to demonstrate the idea, right? So the baseline scenario, suppose, right, so given these parameters, you want to put 94%, right, for asset 1,
 
 408
-01:07:07.820 --> 01:07:14.650
+01:08:29.620 --> 01:08:36.450
 like NVIDIA, for example, and then only, 6%, remaining, for SO2.
 
 409
-01:07:14.920 --> 01:07:21.850
+01:08:36.720 --> 01:08:43.650
 Because, right, so in this model, right, so we believe the, the, the expected payoff for assay 1 is
 
 410
-01:07:21.980 --> 01:07:26.199
+01:08:43.780 --> 01:08:47.999
 20% higher, right, than, as a tool.
 
 411
-01:07:26.440 --> 01:07:27.989
+01:08:48.240 --> 01:08:49.789
 Subject to some variance.
 
 412
-01:07:28.680 --> 01:07:33.979
+01:08:50.480 --> 01:08:55.779
 And then there will be some predicted guaranteed return, right? Predicted by the model.
 
 413
-01:07:34.380 --> 01:07:40.140
+01:08:56.180 --> 01:09:01.940
 But then suppose, right, so you show this result to a person, and the person will say, okay, so…
 
 414
-01:07:40.380 --> 01:07:46.149
+01:09:02.180 --> 01:09:07.949
 I want to adjust my, my, my, my focus, right? So, I might not think…
 
 415
-01:07:46.460 --> 01:07:55.529
+01:09:08.260 --> 01:09:17.329
 this 10%, right? So, it's maybe too high, right? So, suppose we change this 10%, right? So, after seeing the result, right? So, to 9%.
 
 416
-01:07:55.890 --> 01:08:03.679
+01:09:17.690 --> 01:09:25.479
 Right, so this is like an interaction, that, the person tells the agent, right? Then the agent will be,
 
 417
-01:08:03.820 --> 01:08:08.530
+01:09:25.620 --> 01:09:30.330
 to, do the amendment, right? So…
 
 418
-01:08:08.820 --> 01:08:23.490
+01:09:30.620 --> 01:09:45.290
 Then, after the revision of the forecast, right, so you see, the agent will automatically lower down the proportion for SHA1 in the portfolio from 94% to 79%,
 
 419
-01:08:23.510 --> 01:08:33.109
+01:09:45.310 --> 01:09:54.909
 Roughly 80%, right? So, and then, increase, respectively, the percentage of asset 2 from 6% to 20%.
 
 420
-01:08:33.170 --> 01:08:36.959
+01:09:54.970 --> 01:09:58.759
 Of course, the predicted return on average, will decrease.
 
 421
-01:08:37.540 --> 01:08:45.529
+01:09:59.340 --> 01:10:07.329
 But then, right, suppose, the users see this result again, and they're still not satisfied, because, he just said, right, so putting…
 
 422
-01:08:45.849 --> 01:08:52.180
+01:10:07.649 --> 01:10:13.980
 like, 80% of my money into a single stock just doesn't sound safe, right? So…
 
 423
-01:08:52.630 --> 01:09:00.880
+01:10:14.430 --> 01:10:22.680
 So, of course, then he can ask that we just fix… I don't want any of the single asset to exceed 60%, right?
 
 424
-01:09:00.880 --> 01:09:19.589
+01:10:22.680 --> 01:10:41.389
 And then, of course, we can fix the decision as well, then it's become a fixed design, right? Of course, in the simple example, it's become a fixed, fixed design, but you can imagine, in a more complicated problem, right, so even, you fix one decision, then the other decisions were just, adjusted automatically.
 
 425
-01:09:20.340 --> 01:09:33.310
+01:10:42.140 --> 01:10:55.110
 So that's, essentially, right, so, what can be done, in a more interactive manner. And of course, we can also look into, once and once again, right, so the news vendor example.
 
 426
-01:09:33.650 --> 01:09:50.759
+01:10:55.450 --> 01:11:12.559
 Right, so remember last time when we, say, we changed the belief from, SAA to RO, right? So, we have this mini-max, because we just think, the past observations of the demands is just reflecting the range of the demands.
 
 427
-01:09:50.870 --> 01:10:00.110
+01:11:12.670 --> 01:11:21.910
 But now let's say, right, so we don't want to be too conservative. We also don't believe perfectly, the information of the demands that we're just
 
 428
-01:10:00.360 --> 01:10:03.759
+01:11:22.160 --> 01:11:25.559
 Exactly, match the reality.
 
 429
-01:10:03.940 --> 01:10:14.350
+01:11:25.740 --> 01:11:36.150
 So, let's say we can just try to protect against all distributions within some distance, right? So, we still think the information is valuable, but not completely.
 
 430
-01:10:14.650 --> 01:10:19.580
+01:11:36.450 --> 01:11:41.380
 Of course, as a user, as a human user, you do not need to know all the technical terminologies, like.
 
 431
-01:10:19.620 --> 01:10:29.699
+01:11:41.420 --> 01:11:51.499
 But, right, if you, if you, if you have this request, like, the LM will parse, and then identify automatically, right, so this would corresponds to a waterstein.
 
 432
-01:10:29.720 --> 01:10:40.690
+01:11:51.520 --> 01:12:02.490
 ball constrain a distributionally robust model, right? And that's why we have this super premium of over this W of, the two P distributions, right? This is the Wachelstein distance.
 
 433
-01:10:41.200 --> 01:10:49.729
+01:12:03.000 --> 01:12:11.529
 Of course, then you… again, you need to do reconciliation, right? Now you… you don't need to worry, right? The AIM will do that for you.
 
 434
-01:10:49.850 --> 01:10:56.790
+01:12:11.650 --> 01:12:18.590
 this problem can also be taken… you can take the dual and then get a final LP, okay?
 
 435
-01:10:57.670 --> 01:11:11.150
+01:12:19.470 --> 01:12:32.950
 Right, so now we further adjust, right? So this becomes the orange, the, the orange line becomes the new prediction of the, new standard cost, okay?
 
 436
-01:11:12.190 --> 01:11:19.069
+01:12:33.990 --> 01:12:40.869
 And if you remember from the mini-max, wrench version, right? So…
 
 437
-01:11:19.250 --> 01:11:30.049
+01:12:41.050 --> 01:12:51.849
 It actually, right, so even though we've become a bit more conservative, but actually the optimal stock recommendation becomes 60 again. This actually coincides with the blue line.
 
 438
-01:11:30.920 --> 01:11:38.069
+01:12:52.720 --> 01:12:59.869
 Right? Because even though we are having a more conservative, point-wise prediction of the cost, but…
 
 439
-01:11:38.450 --> 01:11:45.250
+01:13:00.250 --> 01:13:07.050
 Relatively speaking, right? So 60, become, again, the, the, the, the sweet spot, okay?
 
 440
-01:11:45.480 --> 01:11:48.769
+01:13:07.280 --> 01:13:10.569
 And that's how, using the example, right? So…
 
 441
-01:11:50.780 --> 01:11:56.370
+01:13:12.580 --> 01:13:18.170
 we, we show, right? So you can, you can, you can interact with the, the LM, like, repeatedly.
 
 442
-01:11:56.620 --> 01:12:06.009
+01:13:18.420 --> 01:13:27.809
 Right, for example, right, so suppose now we are not having the previous belief, right? So, the human input is that we trust only the past
 
 443
-01:12:06.200 --> 01:12:12.919
+01:13:28.000 --> 01:13:34.719
 me, from the data, okay? But we are inheriting the entire range.
 
 444
-01:12:13.210 --> 01:12:22.119
+01:13:35.010 --> 01:13:43.919
 past the stock level, from 0 to 100. Then you have this weird, reconstruction, right?
 
 445
-01:12:23.020 --> 01:12:29.650
+01:13:44.820 --> 01:13:51.450
 Right, but of course the mass is tedious, right? So if you're throwing this input, then you again have another DIO model.
 
 446
-01:12:29.670 --> 01:12:49.019
+01:13:51.470 --> 01:14:10.819
 this corresponds to a moment duality, okay? So this is another, DRO, formulation, technique. But then you solve, right, the LM will solve that, and… and then the human can just parse this plot, right? So, visually, then you see, this, this becomes weird, because
 
 447
-01:12:49.060 --> 01:12:56.959
+01:14:10.860 --> 01:14:18.759
 Now the origin liability says that you just need to increase your stock level as much as possible to have a lower cost, right?
 
 448
-01:12:57.320 --> 01:13:00.339
+01:14:19.120 --> 01:14:22.139
 And then, right, as a human, you might…
 
 449
-01:13:00.600 --> 01:13:04.840
+01:14:22.400 --> 01:14:26.640
 C, right? So I don't care about the mass, but if you show me this plot, then this doesn't make sense.
 
 450
-01:13:04.960 --> 01:13:09.020
+01:14:26.760 --> 01:14:30.820
 Right? Then you will ask the agent to revise.
 
 451
-01:13:09.050 --> 01:13:10.609
+01:14:30.850 --> 01:14:32.409
 The belief.
 
 452
-01:13:10.620 --> 01:13:26.030
+01:14:32.420 --> 01:14:47.830
 Okay, so basically, right, so of course this is just some very toy and simple examples, but it shows you, right? So, in a more interactive system, as a human, I think we can basically just spend more time on really what really matters.
 
 453
-01:13:26.030 --> 01:13:31.240
+01:14:47.830 --> 01:14:53.040
 Right? For example, here, just a summary of the four news vendor models we have seen so far.
 
 454
-01:13:31.390 --> 01:13:33.509
+01:14:53.190 --> 01:14:55.309
 They will, of course.
 
 455
-01:13:34.110 --> 01:13:42.630
+01:14:55.910 --> 01:15:04.430
 the agent will, will, will output different, optimal stock levels, but I think the, the, the key message here is that
 
 456
-01:13:42.780 --> 01:13:51.689
+01:15:04.580 --> 01:15:13.489
 I believe, right, so, for the wine, community, right, so I, I believe there's a huge opportunity here, because
 
 457
-01:13:51.800 --> 01:14:04.460
+01:15:13.600 --> 01:15:26.260
 We are not, like, at least, I think, I think, we are not, like, for example, a pure mathematician, right? So we probably only just care about, have a rigorous proof, and, and…
 
 458
-01:14:04.660 --> 01:14:05.610
+01:15:26.460 --> 01:15:27.410
 Question?
 
 459
-01:14:06.940 --> 01:14:10.809
+01:15:28.740 --> 01:15:32.609
 same British, or the second place and the last case.
 
 460
-01:14:11.390 --> 01:14:21.909
+01:15:33.190 --> 01:15:43.709
 You mean the second case? Sorry to know. Oh, yeah, so the range is different, yeah, because this corresponds to a different belief. In the second, right, you're referring to this range.
 
 461
-01:14:22.230 --> 01:14:29.020
+01:15:44.030 --> 01:15:50.820
 Which… Oh, sorry, yeah, so, so, so… yeah, but the range is different. In the second case, the range is smaller.
 
 462
-01:14:29.220 --> 01:14:37.469
+01:15:51.020 --> 01:15:59.269
 Yeah, but, like, in the first, yeah, application, the, the range is bigger.
 
 463
-01:14:37.740 --> 01:14:50.189
+01:15:59.540 --> 01:16:11.989
 Oh, yeah, so… yeah, they're not designed for that rigorous comparison, but of course, yeah, so if you want to amend this range, yeah.
 
 464
-01:14:50.310 --> 01:14:58.510
+01:16:12.110 --> 01:16:20.310
 Yeah, that's a good point. So, I think so far it's, because the rent is different, so it's not directly comparable. Yeah, yeah, yeah, good catch.
 
 465
-01:14:59.210 --> 01:15:17.529
+01:16:21.010 --> 01:16:39.329
 Yeah, so that's why I think, I think, really, right, so I think models, like, like, like, multiple models might make sense, right? So it's really about pick the, the right models, but not, like, the… we're not just, just trading for, like, the unique, optimal solution here.
 
 466
-01:15:17.800 --> 01:15:19.450
+01:16:39.600 --> 01:16:41.250
 So,
 
 467
-01:15:20.340 --> 01:15:31.439
+01:16:42.140 --> 01:16:53.239
 Yeah, just a side note, right? So, this is also what we observed, by, spending, like, about 2 years on these type of problems.
 
 468
-01:15:31.470 --> 01:15:47.590
+01:16:53.270 --> 01:17:09.390
 That we found, right? So even when sometimes you look at the optimal solution, right, so they might coincide, but the LM can still blunder, even when they have the… a good optimum, like, the model could be still going wrong. So we're not going to detail for this example.
 
 469
-01:15:47.670 --> 01:15:51.330
+01:17:09.470 --> 01:17:13.130
 I think, the time constraint, I think,
 
 470
-01:15:52.500 --> 01:16:02.920
+01:17:14.300 --> 01:17:24.720
 So, I think this really is the idea I want to just comment on, so… Okay, so we do still have some tedious terminology, right? So, but…
 
 471
-01:16:03.040 --> 01:16:13.290
+01:17:24.840 --> 01:17:35.090
 We're thinking about how to provide a more rigorous verification approach for the LM automatically, right?
 
 472
-01:16:13.400 --> 01:16:23.119
+01:17:35.200 --> 01:17:44.919
 So, this is essentially what we have already seen. It's just written in abstract way. This is just the original RO or DRO formulations.
 
 473
-01:16:23.300 --> 01:16:30.699
+01:17:45.100 --> 01:17:52.499
 Right? And CC tile, right? So, it's like the tractable for birdship, right? So, you can, you can…
 
 474
-01:16:30.850 --> 01:16:39.040
+01:17:52.650 --> 01:18:00.840
 Think of this as, like, the original formulation, human comprehensible formulation, and this is, like, the computable, treadable, reformulation.
 
 475
-01:16:39.150 --> 01:16:43.340
+01:18:00.950 --> 01:18:05.140
 And, and G is basically, just, taking the, the, the…
 
 476
-01:16:44.140 --> 01:16:52.769
+01:18:05.940 --> 01:18:14.569
 the C function, and then minimize it, right? So, optimize it. So, basically, we are just saying when,
 
 477
-01:16:53.710 --> 01:17:12.830
+01:18:15.510 --> 01:18:34.630
 the C, right, so it's a complete, exact, reformulation. Only if, right, so G, this function G, I'm sorry, this might be too many notations, but the function G is, equal to F bar, so F bar is basically the extended cost version here, so for the original model, right, so…
 
 478
-01:17:13.030 --> 01:17:17.799
+01:18:34.830 --> 01:18:39.599
 So whether G and F bar matches pointwise, uniformly.
 
 479
-01:17:18.230 --> 01:17:26.080
+01:18:40.030 --> 01:18:47.880
 Otherwise, we say, G is conservative, because it's… it can just be an upper bound, but not, like, a uniform,
 
 480
-01:17:26.370 --> 01:17:28.280
+01:18:48.170 --> 01:18:50.080
 Exact reformulation.
 
 481
-01:17:28.550 --> 01:17:34.830
+01:18:50.350 --> 01:18:56.630
 I think, okay, so we have, we have these two populations, but, basically, we are saying that.
 
 482
-01:17:35.210 --> 01:17:41.660
+01:18:57.010 --> 01:19:03.460
 Of course, I mean, we cannot… we are not trying to do a completely exact
 
 483
-01:17:42.230 --> 01:17:47.060
+01:19:04.030 --> 01:19:08.860
 proof that after LM decides a new reformulation, then…
 
 484
-01:17:48.070 --> 01:17:53.040
+01:19:09.870 --> 01:19:14.840
 we completely say this is correct or wrong, because this is a big NPR problem, right?
 
 485
-01:17:53.160 --> 01:18:06.639
+01:19:14.960 --> 01:19:28.439
 But we realized that there's actually a very cheap approach that we can detect after the LM comes up with a reformulation. We can do this point-wise refutation.
 
 486
-01:18:06.920 --> 01:18:12.649
+01:19:28.720 --> 01:19:34.449
 It's actually quite easy to come up with some of, with several,
 
 487
-01:18:12.920 --> 01:18:29.900
+01:19:34.720 --> 01:19:51.700
 decision, right? So we can change the decision range, we fix the decision, and then we look at whether, C and F bars are… so basically G and F bar is the same. So if they're not the same, then we already know, right? This is, proof that
 
 488
-01:18:30.400 --> 01:18:40.440
+01:19:52.200 --> 01:20:02.240
 C is not exact reformation, right? So, I'm not sure if I, good audience, but essentially, the idea is that,
 
 489
-01:18:40.780 --> 01:18:43.340
+01:20:02.580 --> 01:20:05.140
 We are doing this multi-level pointwise track.
 
 490
-01:18:43.510 --> 01:18:49.620
+01:20:05.310 --> 01:20:11.420
 It's not like a, like a complete proof, because it's an NPR problem, whether…
 
 491
-01:18:50.360 --> 01:19:06.759
+01:20:12.160 --> 01:20:28.559
 reformulation is completely correct, but we're just saying, there's actually some cheaper way we can actually easily detect whether the… if the reformation is not correct. No, it's easily detectable, okay? So that's what we are doing here. So, of course, we have these different levels of
 
 492
-01:19:06.940 --> 01:19:25.940
+01:20:28.740 --> 01:20:47.740
 checks, from the very basic, whether we check, the model, the original model is feasible, thus the problem is executable. And then we look into the, the, the return decision, whether this is a good decision, like, a good decision as reported.
 
 493
-01:19:26.130 --> 01:19:31.060
+01:20:47.930 --> 01:20:52.860
 And then we can look at the whole formulation, right? So whether the whole formulation actually match
 
 494
-01:19:32.890 --> 01:19:49.130
+01:20:54.690 --> 01:21:10.930
 not only at the optimal decision, but also other decisions, right? And so, like, the level can actually increase, from the very basic, checks to a more comprehensive, costly, but more rigorous, verification.
 
 495
-01:19:49.270 --> 01:19:56.269
+01:21:11.070 --> 01:21:18.069
 I think, this, page just shows you, the interaction actually really helps.
 
 496
-01:19:57.110 --> 01:20:15.670
+01:21:18.910 --> 01:21:37.470
 This just tells you the memory also helps. This is just, from, the same message from AutoRAM. But I think, right, so, it's also very intuitive, and so in the robotic system, we, split, the memory into mess-only versus code-only.
 
 497
-01:20:16.160 --> 01:20:24.659
+01:21:37.960 --> 01:21:46.459
 So you see, the mass memory are more valuable, right? Because if you cannot let the LM get the mass formulation correct, then
 
 498
-01:20:24.970 --> 01:20:29.389
+01:21:46.770 --> 01:21:51.189
 Just fixing the code wouldn't matter either, right?
 
 499
-01:20:29.960 --> 01:20:45.220
+01:21:51.760 --> 01:22:07.020
 And then this comes to the point-wise check, right? So, this really means, like I mentioned, there's some, deeper level of hallucination that we found, so that's why we, we, we, we, actually do extensive experiments to, to, to prove that.
 
 500
-01:20:45.220 --> 01:20:51.779
+01:22:07.020 --> 01:22:13.579
 If you look at, D1 and D2, right, so D1… D1 only look at the, like, the return decision.
 
 501
-01:20:52.070 --> 01:21:00.280
+01:22:13.870 --> 01:22:22.080
 So this is basically what LM thinks. I reformulate the problem, and I solve it, and this is the, like, the optimal stock level that we see.
 
 502
-01:21:00.290 --> 01:21:14.129
+01:22:22.090 --> 01:22:35.929
 But D2 just says, so this is basically the main message, that we should not only look at the single return this year of the stock level, we should still look at the whole formulation, and try to perturb the…
 
 503
-01:21:14.250 --> 01:21:16.609
+01:22:36.050 --> 01:22:38.409
 the parameters of the problem, and C.
 
 504
-01:21:16.760 --> 01:21:35.540
+01:22:38.560 --> 01:22:57.340
 whether the reformulated model can return a decision that's ideal according to the original model, you need to do this for multiple decisions, but not only for a single decision. And this will actually help you a lot, right? So this is basically the number of errors, right? So.
 
 505
-01:21:35.620 --> 01:21:41.570
+01:22:57.420 --> 01:23:03.370
 If you only look at single decision, you can detect one or three, but you look at multiple decision.
 
 506
-01:21:42.360 --> 01:21:48.599
+01:23:04.160 --> 01:23:10.399
 you, you, you get, right, from 103 to 181, right, so it's a very significant improvement.
 
 507
-01:21:49.460 --> 01:21:53.320
+01:23:11.260 --> 01:23:15.120
 So… I'm gonna skip this.
 
 508
-01:21:54.430 --> 01:22:01.589
+01:23:16.230 --> 01:23:23.389
 And, I think just, very briefly, yeah, part 3 is actually the… we only have, like, a three page.
 
 509
-01:22:01.720 --> 01:22:11.439
+01:23:23.520 --> 01:23:33.239
 I think this is just a call for, to the community that, we're still preparing this, but I, we want to share that,
 
 510
-01:22:11.730 --> 01:22:21.729
+01:23:33.530 --> 01:23:43.529
 If you, if you follow through, and thanks for, listening to us for the, for the long, talk, but essentially, you,
 
 511
-01:22:22.010 --> 01:22:30.679
+01:23:43.810 --> 01:23:52.479
 I think, besides the building ability for LMs, right, so the data quality actually matters a lot. But that's why, actually.
 
 512
-01:22:30.890 --> 01:22:38.760
+01:23:52.690 --> 01:24:00.560
 We just highlight, right, so there are, there are also, a lot of, great of, great effort to build foundational,
 
 513
-01:22:38.820 --> 01:22:49.519
+01:24:00.620 --> 01:24:11.319
 benchmark data sets, right? It essentially starts from the NLP community, so, I believe NL4 OPT was the, like, the first approach, right? So, you see.
 
 514
-01:22:49.520 --> 01:22:59.080
+01:24:11.320 --> 01:24:20.880
 it's like NewReps 2022. This is actually even before ChatGPT, become extremely powerful, right? So they already, there was some early approach.
 
 515
-01:22:59.170 --> 01:23:08.120
+01:24:20.970 --> 01:24:29.920
 for, using, ALP models to auto-formulate, mathematical problems.
 
 516
-01:23:08.320 --> 01:23:19.010
+01:24:30.120 --> 01:24:40.810
 But of course, includes complex OR and LP for LP, this is the Optimus system, Memo industry OR from ORLM, right, and OptiBench, OptiMass Bench.
 
 517
-01:23:20.660 --> 01:23:35.479
+01:24:42.460 --> 01:24:57.279
 more recently, so there are even more approaches. Some we've seen, some we haven't seen, but, we just list it here. Because, like, I think, like I mentioned, right, so data, the quality of the benchmark really matters,
 
 518
-01:23:36.090 --> 01:23:41.019
+01:24:57.890 --> 01:25:02.819
 I think, so that's why we're seeing so many, of,
 
 519
-01:23:41.390 --> 01:23:46.619
+01:25:03.190 --> 01:25:08.419
 forces, we want to join them, right? So, together. So, I think,
 
 520
-01:23:47.330 --> 01:23:58.129
+01:25:09.130 --> 01:25:19.929
 Mostly, so far, people are focusing on, using LLM at different, LLM, like, either, SFT, TRAN, and, Agentic.
 
 521
-01:23:58.440 --> 01:24:17.780
+01:25:20.240 --> 01:25:39.580
 Then, install the system, to solve the problems in the benchmarks, whether… and to see whether the code can execute, and whether the optimal objective, of the LM match the values in the data set, right? Because they provide labels of the correct answers.
 
 522
-01:24:18.220 --> 01:24:28.030
+01:25:40.020 --> 01:25:49.830
 I think, we wanted to push further, right? So, but, we are not on… we are not there yet to, to, to also check formulation equivalence.
 
 523
-01:24:28.350 --> 01:24:40.279
+01:25:50.150 --> 01:26:02.079
 I think there are some recent approaches as well. For example, Equiva Map, Model Equival Bench, and FLIR. I think this is a great approach, and but this, we, we have just started, because I think
 
 524
-01:24:40.470 --> 01:24:54.569
+01:26:02.270 --> 01:26:16.369
 more and more people now would believe, right, the formulation code is really… if LLM can have that, then the LLM is really reliable, right? Because if you only look at execution and an objective value match, they can still guess,
 
 525
-01:24:54.750 --> 01:25:00.730
+01:26:16.550 --> 01:26:22.530
 So, so far, right, so we, have a, like, a great team of people, that's…
 
 526
-01:25:00.940 --> 01:25:09.959
+01:26:22.740 --> 01:26:31.759
 I believe the first batch of the benchmark will be released, hopefully by end of this year. We have a…
 
 527
-01:25:10.210 --> 01:25:15.429
+01:26:32.010 --> 01:26:37.229
 a different force of, of teams. That's,
 
 528
-01:25:15.870 --> 01:25:24.149
+01:26:37.670 --> 01:26:45.949
 Have already been contributing early in this field, and we hope to have more interested fellows to join us.
 
 529
-01:25:24.200 --> 01:25:43.740
+01:26:46.000 --> 01:27:05.540
 We wanted to, continue, further develop, this community-sourced benchmark for automated optimization modeling. So, so far, right, so, we have already collected, because we have a call, early this year, so we already collected, about, 1,100.
 
 530
-01:25:43.740 --> 01:25:54.939
+01:27:05.540 --> 01:27:16.739
 instances, and, you can see, right, so they, cover a great span of application domains, from supply chain, finance, transport, healthcare, and, right, others, energy,
 
 531
-01:25:55.080 --> 01:26:03.470
+01:27:16.880 --> 01:27:25.270
 And, also, we have, not only LP, right, but also MILP, but other, like, nonlinear,
 
 532
-01:26:04.810 --> 01:26:08.880
+01:27:26.610 --> 01:27:30.680
 Like, very challenging and non-convex, formalicious?
 
 533
-01:26:09.160 --> 01:26:19.580
+01:27:30.960 --> 01:27:41.380
 Of course, we, we collect them, and some of, some of the instances are, invalid, with duplicates and, and,
 
 534
-01:26:19.730 --> 01:26:35.630
+01:27:41.530 --> 01:27:57.430
 So, we still have, like, roughly 1,000, currently. We believe it's valid, and also very challenging, so at least the frontier models can also perfectly. So, of course, we provide an automated quality check of the benchmark.
 
 535
-01:26:36.630 --> 01:26:43.269
+01:27:58.430 --> 01:28:05.069
 Alright, so… That's… Summarize, right? So,
 
 536
-01:26:43.450 --> 01:26:51.530
+01:28:05.250 --> 01:28:13.330
 Yeah, so I think there are mostly four takeaways, right? So, hopefully, you… if you have followed through, right, so you believe
 
 537
-01:26:51.710 --> 01:26:58.389
+01:28:13.510 --> 01:28:20.189
 RMS would make, foundation modeling more accessible, right? So you don't need to be an expert, so that…
 
 538
-01:26:58.540 --> 01:27:03.219
+01:28:20.340 --> 01:28:25.019
 can take the duel like, like God, right? So you don't need to do that. Then…
 
 539
-01:27:03.410 --> 01:27:17.050
+01:28:25.210 --> 01:28:38.850
 But, we've seen, right, so fine-tuning has been a very strong approach, that can, teach, for reusable modeling patterns, but Agentic system can complement, right? So, so because they can refine models for feedback.
 
 540
-01:27:17.050 --> 01:27:24.589
+01:28:38.850 --> 01:28:46.389
 And eventually, we… we think, harder benchmarks still rely on, objective values, so we want to further develop
 
 541
-01:27:25.020 --> 01:27:30.130
+01:28:46.820 --> 01:28:51.930
 And there are some, future directions, and I will not elaborate.
 
 542
-01:27:30.400 --> 01:27:39.179
+01:28:52.200 --> 01:29:00.979
 All right, thank you for attending this tutorial, and we can have Q&A, but I think Tibre is already, right, so we can take the Q&A offline. Thank you.
 
 543
-01:27:53.020 --> 01:27:54.110
+01:29:14.820 --> 01:29:15.910
 What's do it.
 
 544
-01:27:56.780 --> 01:27:59.300
+01:29:18.580 --> 01:29:21.100
 terminal.
 
 545
-01:28:00.030 --> 01:28:00.820
+01:29:21.830 --> 01:29:22.620
 Got it.
 
 546
-01:28:03.350 --> 01:28:04.230
+01:29:25.150 --> 01:29:26.030
 It's fault.
 
 547
-01:28:04.490 --> 01:28:05.740
+01:29:26.290 --> 01:29:27.540
 I'm great.
 
 548
-01:28:06.290 --> 01:28:10.600
+01:29:28.090 --> 01:29:32.400
 For company.
