@@ -21,7 +21,7 @@
     });
   }
   const between = (a,b) => Array.from({length:b-a+1}, (_,i) => a+i);
-  const group = (name,first,last) => ({name, slides:between(first,last)});
+  const group = (name,first,last,routeKey) => ({name, slides:between(first,last), routeKey});
   const chapterCopy = JSON.parse(document.getElementById("chapter-copy").textContent);
   const chapters = [
     {id:"introduction",part:"Introduction",name:"The modeling problem",cover:5,
@@ -31,14 +31,15 @@
     {id:"agentic-methods",part:"Part II",name:"Agentic methods",cover:55,
      groups:[group("Agentic modeling",31,33),group("LEAN-LLM-OPT",34,40),group("AutoREM",41,53),group("RobustOPT",54,68)]},
     {id:"evaluation",part:"Part III",name:"Benchmarks and evaluation",cover:72,
-     groups:[group("Benchmarks and measures",69,72),group("OR-Bench",73,75)]},
+     // Keep the existing /1 bookmark for OR-Bench when inserting Evaluation Criteria.
+     groups:[group("Benchmarks",69,71),group("Evaluation Criteria",72,72,"criteria"),group("OR-Bench",73,75,"1")]},
     {id:"discussion",part:"Conclusion",name:"Takeaways and Q&A",cover:78,
      groups:[group("Takeaways and future directions",76,79)]}
   ];
   const byId = new Map(chapters.map(ch => [ch.id,ch]));
   const byNumber = new Map(pages.map(p => [p.index,p]));
   const pageURL = i => "slide/"+i;
-  const topicURL = (id,g=0) => "topic/"+id+(g ? "/"+g : "");
+  const topicURL = (id,g=0) => "topic/"+id+(g ? "/"+(byId.get(id).groups[g].routeKey ?? g) : "");
   const safe = value => String(value).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const media = path => "media/"+path+"?v=6";
   function route() {
@@ -55,7 +56,8 @@
     }
     if (type==="topic" && byId.has(id)) {
       const ch=byId.get(id);
-      const g=Number(sub||0);
+      const namedGroup=ch.groups.findIndex(part=>part.routeKey!==undefined && part.routeKey===sub);
+      const g=namedGroup<0 ? Number(sub||0) : namedGroup;
       return {kind:"topic",ch,g:Number.isInteger(g)&&ch.groups[g]?g:0};
     }
     const i=Number(id);

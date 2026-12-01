@@ -85,27 +85,19 @@
     ]
   },
   "evaluation": {
-    "intro": "A generated model can run and match a reference optimum even when it allows decisions that violate a business rule. We examine what benchmarks measure and how to test whether two formulations represent the same decision problem.",
+    "intro": "We ask which problems best test an LLM’s modeling ability and what counts as a correct formulation.",
     "points": [
       {
-        "name": "NL4Opt",
-        "text": "tests whether a model can identify the variables, objective, and constraints of a linear program from a written description."
+        "name": "Benchmarks",
+        "text": "range from foundational modeling tasks (NL4Opt, OptiBench) to tests of retail planning, airline revenue management, and robust optimization (RetailOpt-190, Air-NRM, AutoRO-Bench)."
       },
       {
-        "name": "RetailOpt-190",
-        "text": "tests retail inventory formulations that must account for purchasing budgets, storage capacity, and waste limits together."
-      },
-      {
-        "name": "Air-NRM",
-        "text": "tests airline network revenue management models for allocating seats across fare classes and selecting flights."
-      },
-      {
-        "name": "EquivaMap",
-        "text": "maps variables between two formulations and tests whether the mapping preserves feasibility and optimality."
+        "name": "Evaluation Criteria",
+        "text": "cover code execution, agreement with the reference objective value, and formulation equivalence (EquivaMap, ModelEquivBench, FLARE)."
       },
       {
         "name": "OR-Bench",
-        "text": "collects modeling problems from the operations research community and uses independent formulations and solver results to check difficult cases."
+        "text": "collects problems from the operations research community. We look at the applications it covers and how the team checks submissions."
       }
     ]
   },
@@ -116,6 +108,6 @@
 }
   </script>
   <script src="data.js?v=6"></script>
-  <script src="map.js?v=7"></script>
+  <script src="map.js?v=8"></script>
 </body>
 </html>

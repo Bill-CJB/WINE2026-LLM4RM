@@ -8,7 +8,7 @@
   <title>Large Language Models for Revenue Management: Introduction and Recent Advances | WINE 2026</title>
   <link rel="icon" href="data:,">
   <link rel="preload" href="assets/stix-two-text.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=5">
+  <link rel="stylesheet" href="site.css?v=6">
   <link rel="stylesheet" href="slides.css?v=5">
   <style>
     /* Keep the slide canvas at 16:9 even when the optional section stylesheet is unavailable. */
@@ -65,9 +65,29 @@
     <section class="section wrap opening" aria-labelledby="overview-title" id="overview">
       <div class="section-heading"><h2 id="overview-title">Overview</h2></div>
       <div class="overview-copy">
-        <p class="lead">How can large language models (LLMs) help revenue managers turn a business question into an optimization model?</p>
-        <p>Pricing, assortment planning, and capacity allocation are central decisions in <em>revenue management</em>. Building a model for any of them starts with understanding what the firm can choose, what limits those choices, and how they affect revenue.</p>
-        <p>This tutorial introduces <em>automated optimization modeling</em>. We explore how <em>fine-tuning</em> and <em>LLM agents</em> help analysts translate business requirements and data into mathematical formulations and solver code. Retail and airline benchmarks illustrate the range of modeling problems these methods address.</p>
+        <p class="lead">How can large language models (LLMs) turn a <em>revenue management</em> problem into a mathematical model?</p>
+        <dl class="overview-map">
+          <div>
+            <dt><a href="#program-introduction">Introduction</a></dt>
+            <dd>Pricing and capacity allocation illustrate how <em>automated optimization modeling</em> turns a problem description and data into a formulation and solver code.</dd>
+          </div>
+          <div>
+            <dt><a href="#part-i">Part I · Fine-tuning methods</a></dt>
+            <dd>LLMs learn reusable modeling patterns from worked examples and solver feedback.</dd>
+          </div>
+          <div>
+            <dt><a href="#part-ii">Part II · Agentic methods</a></dt>
+            <dd>LLM agents use tools and feedback to formulate large-scale problems and reformulate models for decisions under uncertainty.</dd>
+          </div>
+          <div>
+            <dt><a href="#part-iii">Part III · Benchmarks and evaluation</a></dt>
+            <dd>We survey benchmark problems and evaluation criteria, then introduce OR-Bench, a collection built by the operations research community.</dd>
+          </div>
+          <div>
+            <dt><a href="#takeaways">Takeaways and future directions</a></dt>
+            <dd>We close with more realistic benchmarks, end-to-end operations research projects, and the prospect of using LLMs to discover and prove new results.</dd>
+          </div>
+        </dl>
       </div>
     </section>
     <section class="program-band" id="program" aria-labelledby="program-title">
@@ -80,11 +100,11 @@
         <div class="program-list">
           <article class="session" aria-labelledby="program-time">
             <header class="session-head"><strong id="program-time"><time datetime="2026-12-01T13:30:00+08:00">13:30</time>–<time datetime="2026-12-01T15:00:00+08:00">15:00</time> HKT</strong></header>
-            <div class="program-topic" data-chapter="introduction">
+            <div class="program-topic" data-chapter="introduction" id="program-introduction">
               <h3>Introduction</h3>
               <p>We introduce the role of optimization in <em>revenue management</em>, from setting prices to allocating limited capacity. We then explain how <em>large language models</em> can help analysts express these decisions as mathematical models, setting the stage for <em>automated optimization modeling</em>.</p>
             </div>
-            <div class="program-topic" data-chapter="fine-tuning">
+            <div class="program-topic" data-chapter="fine-tuning" id="part-i">
               <h3>Part I · Fine-tuning methods</h3>
               <p>Fine-tuning teaches an LLM to turn a problem description into a formulation and solver code. These four studies differ in how they construct training examples and what feedback they use to improve the model.</p>
               <ul>
@@ -94,7 +114,7 @@
                 <li><strong><a href="#optimind-reading">OptiMind</a></strong> combines guidance for each problem class with multi-turn reinforcement learning so small language models learn to revise their formulations.</li>
               </ul>
             </div>
-            <div class="program-topic" data-chapter="agentic-methods">
+            <div class="program-topic" data-chapter="agentic-methods" id="part-ii">
               <h3>Part II · Agentic methods</h3>
               <p>LLM agents can break a modeling task into steps and use tools and feedback as they work. We examine how three systems apply this approach to large-scale formulation and decisions under uncertainty.</p>
               <ul>
@@ -103,18 +123,16 @@
                 <li><strong><a href="#robustopt-reading">RobustOPT</a></strong> is a human–AI collaborative modeling system for robust and distributionally robust optimization. Its interactive visual workspace supports the entire modeling process, from problem description to solution.</li>
               </ul>
             </div>
-            <div class="program-topic" data-chapter="evaluation">
+            <div class="program-topic" data-chapter="evaluation" id="part-iii">
               <h3>Part III · Benchmarks and evaluation</h3>
-              <p>A generated model can run and match a reference optimum even when it allows decisions that violate a business rule. We examine what benchmarks measure and how to test whether two formulations represent the same decision problem.</p>
+              <p>We ask which problems best test an LLM’s modeling ability and what counts as a correct formulation.</p>
               <ul>
-                <li><strong><a href="#nl4opt-reading">NL4Opt</a></strong> tests whether a model can identify the variables, objective, and constraints of a linear program from a written description.</li>
-                <li><strong><a href="#retailopt-reading">RetailOpt-190</a></strong> tests retail inventory formulations that must account for purchasing budgets, storage capacity, and waste limits together.</li>
-                <li><strong><a href="#air-nrm-reading">Air-NRM</a></strong> tests airline network revenue management models for allocating seats across fare classes and selecting flights.</li>
-                <li><strong><a href="#equivamap-reading">EquivaMap</a></strong> maps variables between two formulations and tests whether the mapping preserves feasibility and optimality.</li>
-                <li><strong><a href="#or-bench-reading">OR-Bench</a></strong> collects modeling problems from the operations research community and uses independent formulations and solver results to check difficult cases.</li>
+                <li><strong><a href="presentation/index.html#slide/70">Benchmarks</a></strong> range from foundational modeling tasks (NL4Opt, OptiBench) to tests of retail planning, airline revenue management, and robust optimization (RetailOpt-190, Air-NRM, AutoRO-Bench).</li>
+                <li><strong><a href="presentation/index.html#slide/72">Evaluation Criteria</a></strong> cover code execution, agreement with the reference objective value, and formulation equivalence (EquivaMap, ModelEquivBench, FLARE).</li>
+                <li><strong><a href="presentation/index.html#slide/73">OR-Bench</a></strong> collects problems from the operations research community. We look at the applications it covers and how the team checks submissions.</li>
               </ul>
             </div>
-            <div class="program-topic" data-chapter="discussion">
+            <div class="program-topic" data-chapter="discussion" id="takeaways">
               <h3>Conclusion and Q&amp;A</h3>
               <p>We bring together the roles of training data, solver feedback, and human judgment in reliable modeling. The closing discussion considers more realistic benchmarks, LLM agents that can support an entire operations research project, and the prospect of using LLMs to discover and prove new theoretical results.</p>
             </div>
@@ -132,7 +150,7 @@
           </div>
         </header>
         <div class="slides-player">
-          <iframe class="slides-frame" width="1280" height="816" src="presentation/index.html?embed=1&amp;v=7" title="Interactive tutorial slides for Large Language Models for Revenue Management" allowfullscreen></iframe>
+          <iframe class="slides-frame" width="1280" height="816" src="presentation/index.html?embed=1&amp;v=8" title="Interactive tutorial slides for Large Language Models for Revenue Management" allowfullscreen></iframe>
         </div>
         <section class="recording" id="recording" aria-labelledby="recording-title">
           <header class="recording-head">
